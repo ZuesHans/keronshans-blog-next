@@ -21,6 +21,7 @@ const MORE_NAV_ITEMS = [
   { id: "projects", label: "展示", href: "/projects" },
   { id: "about", label: "关于", href: "/about" },
   { id: "dashboard", label: "管理", href: "/dashboard" },
+  { id: "friends", label: "友链", href: "/friends" },
 ];
 
 const ALL_NAV_ITEMS = [...PRIMARY_NAV_ITEMS, ...MORE_NAV_ITEMS];

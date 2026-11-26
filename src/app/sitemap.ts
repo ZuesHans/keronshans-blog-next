@@ -5,7 +5,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://keronshans.top";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getAllPosts();
-  const pages = ["", "/posts", "/about", "/templates", "/problems"].map((path) => ({
+  const pages = ["", "/posts", "/about", "/templates", "/problems", "/friends"].map((path) => ({
     url: `${siteUrl}${path}`,
     changeFrequency: "weekly" as const,
     priority: path === "" ? 1 : 0.7,

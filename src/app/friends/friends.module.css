@@ -1,0 +1,113 @@
+.card {
+  --card-surface: #251f30;
+  --card-bloom: #493044;
+  --card-violet: #342943;
+  --card-border: #59445e;
+  --card-text: #faeef7;
+  --card-muted: #d4bdd9;
+  --card-gold: #e7be81;
+
+  display: grid;
+  width: min(100%, 31rem);
+  grid-template-columns: clamp(6.5rem, 32vw, 10.5rem) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: 9px;
+  background: var(--card-surface);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+:global(.light) .card {
+  --card-surface: #f7edf8;
+  --card-bloom: #f4d9e4;
+  --card-violet: #ebdff4;
+  --card-border: #d9bfdc;
+  --card-text: #39283e;
+  --card-muted: #6d4e72;
+  --card-gold: #8f5b2b;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--card-gold);
+  box-shadow: var(--owl-shadow);
+}
+
+.avatar {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-right: 1px solid var(--card-border);
+  object-fit: cover;
+}
+
+.details {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 20px clamp(14px, 3.6vw, 28px);
+  background:
+    radial-gradient(ellipse at 100% 12%, var(--card-bloom), transparent 66%),
+    linear-gradient(145deg, var(--card-violet), var(--card-surface) 76%);
+}
+
+.name,
+.domain {
+  position: relative;
+}
+
+.name {
+  color: var(--card-text);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 5.5vw, 31px);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.domain {
+  color: var(--card-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.moon,
+.arrow {
+  position: absolute;
+  color: var(--card-gold);
+}
+
+.moon {
+  right: clamp(12px, 4vw, 30px);
+  bottom: 14px;
+  width: clamp(43px, 13vw, 72px);
+  height: auto;
+  opacity: 0.28;
+  transform: rotate(-12deg);
+}
+
+.arrow {
+  top: 14px;
+  right: 14px;
+  transition: transform 160ms ease;
+}
+
+.card:is(:hover, :focus-visible) .arrow {
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 420px) {
+  .moon {
+    right: 10px;
+    bottom: 8px;
+  }
+
+  .arrow {
+    top: 10px;
+    right: 10px;
+    width: 17px;
+    height: 17px;
+  }
+}
