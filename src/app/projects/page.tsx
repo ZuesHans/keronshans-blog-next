@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { BLOG_AVATAR } from "@/lib/identity";
 import { projectCategories, projects, type ProjectLink } from "./projects";
 
 const totalLinks = projects.reduce((count, project) => count + project.links.length, 0);
@@ -102,17 +104,17 @@ export default function ProjectsPage() {
                       className="relative grid gap-4 pl-14 sm:pl-20"
                       style={{ "--project-accent": index % 2 === 0 ? "var(--neon-accent)" : "var(--neon-green)" } as CSSProperties}
                     >
-                      <div
-                        className="absolute left-0 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-md border text-sm font-semibold sm:h-14 sm:w-14"
+                      <Image
+                        src={BLOG_AVATAR}
+                        alt=""
+                        width={56}
+                        height={56}
+                        className="absolute left-0 top-5 z-10 h-10 w-10 rounded-md border object-cover sm:h-14 sm:w-14"
                         style={{
-                          background: "var(--owl-bgCard)",
                           borderColor: "var(--owl-border)",
-                          color: "var(--project-accent)",
                           boxShadow: "var(--owl-shadow)",
                         }}
-                      >
-                        K
-                      </div>
+                      />
 
                       <div className="cyber-card p-5 sm:p-6">
                         <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs" style={{ color: "var(--owl-textMuted)" }}>

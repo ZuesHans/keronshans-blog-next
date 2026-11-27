@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTheme } from "next-themes";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
+import AppearancePicker from "@/components/AppearancePicker";
 import SearchDialog from "@/components/SearchDialog";
+import { BLOG_AVATAR } from "@/lib/identity";
 
 const PRIMARY_NAV_ITEMS = [
   { id: "home", label: "首页", href: "/" },
@@ -16,7 +18,6 @@ const PRIMARY_NAV_ITEMS = [
 
 const MORE_NAV_ITEMS = [
   { id: "checkin", label: "打卡", href: "/checkin" },
-  { id: "talks", label: "说说", href: "/talks" },
   { id: "tools", label: "工具", href: "/tools" },
   { id: "projects", label: "展示", href: "/projects" },
   { id: "about", label: "关于", href: "/about" },
@@ -33,8 +34,6 @@ export default function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,8 +43,6 @@ export default function Navigation() {
     setMoreOpen(false);
     setSearchOpen(false);
   }, [pathname]);
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -91,7 +88,6 @@ export default function Navigation() {
     setMoreOpen(false);
   }, []);
 
-  const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
   const openSearch = () => {
     setMenuOpen(false);
     setMoreOpen(false);
@@ -99,14 +95,13 @@ export default function Navigation() {
   };
 
   const onCover = pathname === "/" || pathname === "/about";
-  const themeIcon = resolvedTheme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />;
 
   return (
     <>
       <nav className={`site-navigation ${scrolled ? "is-scrolled" : ""} ${onCover ? "is-on-cover" : ""}`} aria-label="主要导航">
         <div className="site-navigation-shell">
           <Link href="/" className="site-brand" onClick={() => handleNav("home")} aria-label="Keronshans 首页">
-            <span className="site-brand-mark" aria-hidden="true">K</span>
+            <Image className="site-brand-mark object-cover" src={BLOG_AVATAR} width={32} height={32} loading="eager" alt="" />
             <span>Keronshans</span>
           </Link>
 
@@ -144,11 +139,10 @@ export default function Navigation() {
             <button onClick={openSearch} className="site-icon-button" title="搜索" aria-label="搜索">
               <Search size={18} aria-hidden="true" />
             </button>
-            {mounted && (
-              <button onClick={toggleTheme} className="site-icon-button" title="切换主题" aria-label="切换主题">
-                {themeIcon}
-              </button>
-            )}
+            <AppearancePicker onOpen={() => {
+              setMenuOpen(false);
+              setMoreOpen(false);
+            }} />
             <button
               onClick={() => setMenuOpen((open) => !open)}
               className="site-icon-button site-mobile-menu-button"

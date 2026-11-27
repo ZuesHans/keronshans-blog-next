@@ -1,0 +1,118 @@
+html[data-palette="ember"]:not(.light) body.theme-graphite {
+  --neon-primary: #f6eee1;
+  --neon-accent: #ecbd82;
+  --neon-green: #abd098;
+  --neon-purple: #d0b3e8;
+  --neon-yellow: #ecc087;
+  --neon-pink: #efa3a1;
+  --owl-bg: #1b1713;
+  --owl-bgSubtle: #241e18;
+  --owl-bgCard: #2b231b;
+  --owl-text: #f6eee1;
+  --owl-textSecondary: #d9c8b3;
+  --owl-textMuted: #bfa992;
+  --owl-border: #4c3c2e;
+  --owl-borderHover: #786047;
+  --owl-tagBg: #3c3022;
+  --owl-tagText: #ebcfaa;
+  --owl-shadow: 0 16px 42px rgb(15 10 6 / 40%);
+  --accent-strong: var(--neon-accent);
+  --accent-soft: #493622;
+  --moss-soft: #303323;
+  --coral-soft: #4a2825;
+  --violet-soft: #3c2b39;
+  --gold-soft: #443122;
+  --header-bg: rgb(27 23 19 / 94%);
+  --hero-overlay: rgb(39 30 19 / 45%);
+  --code-bg: #1c1712;
+  --code-toolbar: #2d241b;
+}
+
+html[data-palette="ember"].light body.theme-graphite {
+  --neon-primary: #392720;
+  --neon-accent: #865018;
+  --neon-green: #467449;
+  --neon-purple: #77588e;
+  --neon-yellow: #875c26;
+  --neon-pink: #a34c52;
+  --owl-bg: #fbf5ef;
+  --owl-bgSubtle: #f5eae1;
+  --owl-bgCard: #fffaf5;
+  --owl-text: #392720;
+  --owl-textSecondary: #624a3f;
+  --owl-textMuted: #755c50;
+  --owl-border: #e5d2c5;
+  --owl-borderHover: #b59482;
+  --owl-tagBg: #f4e3d7;
+  --owl-tagText: #784b2c;
+  --owl-shadow: 0 16px 42px rgb(88 53 32 / 9%);
+  --accent-strong: var(--neon-accent);
+  --accent-soft: #f5e5ce;
+  --moss-soft: #e4ecd9;
+  --coral-soft: #f8e3df;
+  --violet-soft: #ede5f0;
+  --gold-soft: #f6ebd8;
+  --header-bg: rgb(251 245 239 / 94%);
+}
+
+.about-cover-shade {
+  --about-shadow: 8 24 24;
+
+  background:
+    linear-gradient(90deg, rgb(var(--about-shadow) / 72%), rgb(var(--about-shadow) / 26%) 48%, rgb(var(--about-shadow) / 62%)),
+    linear-gradient(180deg, rgb(var(--about-shadow) / 18%), rgb(var(--about-shadow) / 84%));
+}
+
+html[data-palette="ember"] .about-cover-shade {
+  --about-shadow: 37 29 18;
+}
+
+html[data-palette="ember"] .theme-graphite:has(.about-page) .site-navigation.is-on-cover:not(.is-scrolled) {
+  background: rgb(37 29 18 / 25%);
+}
+
+html[data-palette="ember"] .theme-graphite .home-cover-shade {
+  background-image: linear-gradient(
+    to bottom left,
+    rgb(255 226 166 / 34%),
+    rgb(255 221 157 / 14%) 27%,
+    rgb(255 224 163 / 4%) 45%,
+    transparent 66%
+  );
+}
+
+html[data-palette="ember"] .theme-graphite .posts-cover-shade {
+  background:
+    linear-gradient(to bottom, transparent 55%, color-mix(in srgb, var(--owl-bg) 62%, transparent)),
+    linear-gradient(90deg, rgb(38 29 18 / 49%), transparent 76%);
+}
+
+html[data-palette="ember"] .theme-graphite .posts-cover-content p {
+  color: #f7e6da;
+}
+
+html[data-palette="ember"] .theme-graphite ::selection {
+  background: var(--accent-soft);
+  color: var(--owl-text);
+}
+
+html[data-palette="ember"]:not(.light) .theme-graphite :is(.code-panel, .code-toolbar, .code-gutter, .code-expand) {
+  border-color: var(--owl-border);
+}
+
+html[data-palette="ember"]:not(.light) .theme-graphite :is(.code-language > span, .code-expand) {
+  color: var(--accent-strong);
+}
+
+html[data-palette="ember"]:not(.light) .theme-graphite :is(.code-gutter, .code-toolbar, .code-action) {
+  color: var(--owl-textSecondary);
+}
+
+html[data-palette="ember"]:not(.light) .theme-graphite .code-action {
+  border-color: var(--owl-borderHover);
+  background: var(--owl-bgCard);
+}
+
+html[data-palette="ember"]:not(.light) .theme-graphite :is(.code-action, .code-expand):hover {
+  background: var(--accent-soft);
+}

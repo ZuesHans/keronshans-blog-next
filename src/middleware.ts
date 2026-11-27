@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { generatedContentSnapshot } from "@/generated/contentSnapshot";
 
 export function middleware(request: NextRequest) {
+  if (request.headers.get("host")?.split(":", 1)[0].toLowerCase() === "talks.keronshans.top") {
+    return new NextResponse("说说已关闭", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
   let pathname = request.nextUrl.pathname;
   try { pathname = decodeURIComponent(pathname); } catch { return new NextResponse("Not Found", { status: 404 }); }
   const registry = generatedContentSnapshot.registry as { entries?: readonly { canonicalPath: string; aliases: readonly string[]; state: string }[] } | null;
@@ -12,5 +19,10 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/posts/:path*", "/templates/:path*", "/snippets/:path*"],
+  matcher: [
+    { source: "/:path*", has: [{ type: "host", value: "talks\\.keronshans\\.top" }] },
+    "/posts/:path*",
+    "/templates/:path*",
+    "/snippets/:path*",
+  ],
 };

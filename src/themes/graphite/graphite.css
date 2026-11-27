@@ -271,58 +271,37 @@ body.theme-graphite {
 .theme-graphite .home-category-layout,
 .theme-graphite .home-post-grid .theme-post-card { animation: none; }
 
-/* The entrance belongs to the cover; the reading area stays still. */
 @media (prefers-reduced-motion: no-preference) {
   .theme-graphite .home-cover-image.is-ready img {
-    animation: graphite-cover-settle 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: graphite-cover-settle 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .theme-graphite .home-cover h1 {
-    transform-origin: left center;
-    animation: graphite-title-spring 900ms ease-out 80ms backwards;
+  .theme-graphite .home-cover h1,
+  .theme-graphite .home-lede,
+  .theme-graphite .home-cover-actions {
+    animation: graphite-cover-arrive 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
-  .theme-graphite .home-lede {
-    animation: graphite-cover-rise 800ms ease-out 200ms backwards;
+  .theme-graphite .home-lede { animation-delay: 70ms; }
+  .theme-graphite .home-cover-actions { animation-delay: 135ms; }
+
+  .theme-graphite .home-cover-actions a > svg {
+    transition: transform 180ms ease-out;
   }
 
-  .theme-graphite .home-cover-actions > * {
-    animation: graphite-cover-rise 760ms ease-out 330ms backwards;
-  }
-  .theme-graphite .home-cover-actions > :nth-child(2) { animation-delay: 380ms; }
-  .theme-graphite .home-cover-actions > :nth-child(3) { animation-delay: 430ms; }
-
-  .theme-graphite .home-scroll-link {
-    animation: graphite-cover-rise 800ms ease-out 600ms backwards;
-  }
-  .theme-graphite .home-scroll-link > svg {
-    animation: graphite-scroll-cue 1500ms ease-in-out 1300ms 2;
+  .theme-graphite .home-cover-actions a:is(:hover, :focus-visible) > svg {
+    transform: translate(2px, -2px);
   }
 }
 
 @keyframes graphite-cover-settle {
-  from { transform: scale(1.065); }
+  from { transform: scale(1.025); }
   to { transform: scale(1); }
 }
 
-@keyframes graphite-title-spring {
-  0% { opacity: 0; transform: translateY(38px) scale(0.96); }
-  55% { opacity: 1; transform: translateY(-7px) scale(1.012); }
-  78% { transform: translateY(2px) scale(0.998); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes graphite-cover-rise {
-  0% { opacity: 0; transform: translateY(22px); }
-  60% { opacity: 1; transform: translateY(-3px); }
-  82% { transform: translateY(1px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes graphite-scroll-cue {
-  0%, 55%, 100% { transform: translateY(0); }
-  25% { transform: translateY(5px); }
-  40% { transform: translateY(-2px); }
+@keyframes graphite-cover-arrive {
+  from { opacity: 0.58; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .theme-graphite .home-content-band { padding: 24px 0 50px; background: var(--owl-bg); scroll-margin-top: 82px; }
