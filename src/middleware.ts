@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { generatedContentSnapshot } from "@/generated/contentSnapshot";
 
 export function middleware(request: NextRequest) {
-  if (request.headers.get("host")?.split(":", 1)[0].toLowerCase() === "talks.keronshans.top") {
+  const host = request.headers.get("host")?.split(":", 1)[0].toLowerCase();
+  if (request.nextUrl.hostname === "talks.keronshans.top" || host === "talks.keronshans.top") {
     return new NextResponse("说说已关闭", {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
