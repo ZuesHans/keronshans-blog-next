@@ -1,7 +1,10 @@
 html:root {
   --ink:#082b55; --rock:#375570; --moss:#083e78; --sand:#f3f1de;
   --veil:#d6e9e8; --wash:#a5d2e1; --line:1px solid #083e782d;
-  --font-body:Georgia,'Songti SC',SimSun,serif; --font-display:var(--font-body);
+  --font-cjk:'Noto Sans SC Variable','PingFang SC','Microsoft YaHei';
+  --font-body:'Source Sans 3 Variable',var(--font-cjk),sans-serif;
+  --font-display:'Lora Variable',var(--font-cjk),serif;
+  --font-mono:'JetBrains Mono Variable',Consolas,var(--font-cjk),monospace;
   --owl-bg:var(--sand); --owl-bgCard:var(--sand); --owl-bgSubtle:var(--veil);
   --owl-text:var(--ink); --owl-textSecondary:var(--rock); --owl-textMuted:var(--rock);
   --owl-border:#083e782d; --owl-borderHover:#083e7880; --owl-tagBg:var(--veil); --owl-tagText:var(--ink);
@@ -20,6 +23,7 @@ body.atlas-shell {
 .atlas-header,.atlas-header nav,.atlas-brand,.atlas-line,.atlas-line a,.atlas-footer,.atlas-recent a,.atlas-about footer {display:flex;align-items:center}
 .atlas-header,.atlas-line,.atlas-footer {justify-content:space-between}
 .atlas-header {height:88px;border-bottom:var(--line);position:relative;z-index:25}
+.atlas-brand,.atlas-about h1,.atlas-line h2,.atlas-about h2 {font-family:var(--font-display);font-weight:550}
 .atlas-brand {font-size:21px;letter-spacing:.025em;gap:10px}
 .atlas-brand img,.atlas-landing div img {border-radius:50%;aspect-ratio:1;object-fit:cover}
 .atlas-header nav {gap:28px;font-size:15px;letter-spacing:.1em}
@@ -36,7 +40,7 @@ body.atlas-shell {
 .atlas-landing:before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0d100ff0,rgba(13,16,15,.67) 24%,transparent 55%)}
 .atlas-landing div {width:min(78%,1380px);margin:0 auto;padding:32px 0 clamp(40px,11vh,144px)}
 .atlas-landing div img {width:clamp(68px,6.6vw,108px);border:2px solid #fff9}
-.atlas-landing h1 {font:400 clamp(44px,5vw,84px)/1.12 Georgia,serif;letter-spacing:-.025em;margin:16px 0 24px;color:white}
+.atlas-landing h1 {font:500 clamp(44px,5vw,84px)/1.18 var(--font-display);letter-spacing:-.025em;margin:16px 0 24px;color:white;overflow-wrap:anywhere}
 .atlas-landing a {display:inline-flex;align-items:center;gap:24px;border-bottom:1px solid #fffc;min-height:44px;letter-spacing:.15em;outline-color:white}
 @media(prefers-reduced-motion:no-preference){.atlas-landing div,.atlas-home{animation:atlas-in .75s ease-out both}}
 @keyframes atlas-in {from{opacity:0}to{opacity:1}}
@@ -47,16 +51,16 @@ body.atlas-shell {
 .atlas-band {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:var(--line);padding:24px 0}
 .atlas-band>* {padding:0 24px;overflow-wrap:anywhere}
 .atlas-band>*+* {border-left:var(--line)}
-.atlas-band strong {display:block;font-weight:400;font-size:21px;letter-spacing:.05em;margin:5px 0}
+.atlas-band strong {display:block;font-weight:550;font-size:21px;letter-spacing:.025em;margin:5px 0}
 .atlas-band p,.atlas-recent p {font-size:15px;color:var(--rock)}
-.atlas-home small,.atlas-about small,.atlas-recent time {font:12px/1.5 'Courier New',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--moss)}
+.atlas-home small,.atlas-about small,.atlas-recent time {font:12px/1.5 var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--moss)}
 .atlas-shell h2 small {margin-left:16px}
 .atlas-recent {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,5vw,80px);border-top:var(--line)}
 .atlas-recent a {min-height:108px;padding:16px 4px 16px 20px;gap:14px;border-bottom:var(--line);position:relative}
 .atlas-recent a:before {content:'';position:absolute;left:0;width:2px;height:46px;background:#083e7899}
 .atlas-recent a:hover,.atlas-band a:hover {background:#a5d2e139}
 .atlas-recent a div {min-width:0;flex:1}
-.atlas-recent h3 {font-size:19px;letter-spacing:.035em;overflow-wrap:anywhere}
+.atlas-recent h3 {font-size:19px;font-weight:550;letter-spacing:.015em;overflow-wrap:anywhere}
 .atlas-recent p {margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .atlas-recent time {white-space:nowrap;letter-spacing:.03em;font-size:13px}
 .atlas-recent svg {flex:none}

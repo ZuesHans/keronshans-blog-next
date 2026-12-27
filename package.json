@@ -50,6 +50,10 @@
     "dev:web": "npm run dev"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/lora": "^6.0.1",
+    "@fontsource-variable/noto-sans-sc": "^6.0.0",
+    "@fontsource-variable/source-sans-3": "^6.0.1",
     "fuse.js": "^7.0.0",
     "gray-matter": "^4.0.3",
     "jose": "^6.2.12",

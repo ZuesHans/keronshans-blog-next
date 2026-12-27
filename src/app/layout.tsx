@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/noto-sans-sc";
+import "@fontsource-variable/lora";
+import "@fontsource-variable/jetbrains-mono";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import "@/themes/graphite/graphite.css";

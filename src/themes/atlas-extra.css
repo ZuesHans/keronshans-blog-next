@@ -23,20 +23,20 @@
 }
 .atlas-extra > a + .app-page-header { margin-top: 20px; }
 .atlas-extra .app-page-header h1 {
-  font: 400 clamp(28px, 4vw, 36px)/1.25 Georgia, 'Songti SC', SimSun, serif;
+  font: 550 clamp(28px, 4vw, 36px)/1.35 var(--font-display);
   letter-spacing: .04em;
 }
 .atlas-extra .app-page-header p { font-size: 15px; line-height: 1.8; }
 .atlas-extra :is(.page-kicker, .side-block-title, .stat-label) {
   color: var(--extra-blue);
-  font: 12px/1.5 'Courier New', monospace;
+  font: 12px/1.5 var(--font-mono);
   letter-spacing: .1em;
   margin-bottom: 10px;
   text-transform: uppercase;
 }
-.atlas-extra :is(.font-display, h2, h3, .stat-value) { font-family: inherit; font-weight: 400; }
+.atlas-extra :is(.font-display, h2, h3, .stat-value) { font-family: inherit; font-weight: 550; }
 .atlas-extra .stat-value { font-size: 26px; }
-.atlas-extra .font-mono { font-family: 'Courier New', monospace; }
+.atlas-extra :is(.font-mono,code) { font-family: var(--font-mono); }
 .atlas-extra :is(.cyber-card, .cyber-btn, .cyber-input, .tag-filter, .tag-pill, .category-chip) {
   min-width: 0;
   max-width: 100%;
@@ -90,7 +90,7 @@
 .atlas-extra pre {
   background: var(--extra-blue);
   color: var(--extra-paper);
-  font: 14px/1.7 'Courier New', monospace;
+  font: 14px/1.7 var(--font-mono);
   tab-size: 4;
 }
 .atlas-extra code { min-width: 0; overflow-wrap: anywhere; }

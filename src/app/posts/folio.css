@@ -22,15 +22,13 @@
 .folio-reader .folio-intro { padding-top: 16px; border: 0; }
 .folio-label, .folio-row time {
   color: var(--moss);
-  font: 12px/1.5 'Courier New', monospace;
+  font: 12px/1.5 var(--font-mono);
   text-transform: uppercase;
   letter-spacing: .1em;
 }
 .folio-intro h1 {
-  font: inherit;
-  font-size: 36px;
-  line-height: 1.25;
-  letter-spacing: .05em;
+  font: 550 36px/1.35 var(--font-display);
+  letter-spacing: .015em;
   margin: 10px 0 12px;
 }
 .folio-reader .folio-intro h1 { font-size: 34px; }
@@ -57,7 +55,7 @@
 .folio-row:hover::before { width: 4px; opacity: 1; }
 .folio-archive button:hover, .folio-row:hover { background: #a5d2e139; }
 .folio-row > div { flex: 1; min-width: 0; }
-.folio-row h2 { font: inherit; font-size: 19px; line-height: 1.4; letter-spacing: .035em; }
+.folio-row h2 { font: 550 19px/1.4 var(--font-body); letter-spacing: .015em; }
 .folio-row small { font-size: 13px; color: var(--moss); }
 .folio-row p { margin: 5px 0 0; line-height: 1.6; font-size: 14px; color: var(--rock); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .folio-row time { font-size: 13px; letter-spacing: .03em; white-space: nowrap; }
@@ -84,7 +82,7 @@
   font-size: 18px;
   line-height: 1.8;
 }
-.folio-reader .markdown-body :is(h1,h2,h3,h4) { font-family: inherit; font-size: 23px; letter-spacing: .04em; font-weight: 400; margin: 40px 0 16px; border: 0; padding: 0; }
+.folio-reader .markdown-body :is(h1,h2,h3,h4) { font-family: inherit; font-size: 23px; letter-spacing: .02em; font-weight: 600; margin: 40px 0 16px; border: 0; padding: 0; }
 .folio-reader .markdown-body :is(h3,h4) { font-size: 20px; }
 .folio-reader .markdown-body :is(img,blockquote,code,.code-panel,.code-action) { border-radius: 0; }
 .folio-reader .markdown-body blockquote { background: var(--folio-veil); border-left: 2px solid var(--moss); }
@@ -92,7 +90,7 @@
 .folio-reader .markdown-body table, .folio-reader .katex-display { display: block; max-width: 100%; overflow-x: auto; }
 .folio-reader .markdown-body table { font-size: 15px; }
 .folio-reader .markdown-body .katex { font-size: 1.04em; }
-.folio-reader .markdown-body :not(pre) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.folio-reader .markdown-body :not(pre) > code { font-family: var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .folio-reader .markdown-body .code-panel { background: var(--moss); color: var(--sand); max-width: 100%; box-shadow: none; }
 .folio-reader .code-toolbar, .folio-reader .code-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--folio-veil); }
 .folio-reader .code-language { display: inline-flex; gap: 6px; }
@@ -101,7 +99,7 @@
 .folio-reader .code-content.is-collapsed { max-height: 320px; overflow-y: hidden; }
 .folio-reader .code-gutter { display: flex; flex-direction: column; padding: 14px 8px; text-align: right; user-select: none; color: var(--folio-wash); border-right: 1px solid #a5d2e144; }
 .folio-reader .code-content pre { flex: 1; overflow: visible; margin: 0; padding: 0; }
-.folio-reader .code-gutter, .folio-reader .code-content pre code { font: 14px/1.8 'Courier New', monospace; }
+.folio-reader .code-gutter, .folio-reader .code-content pre code { font: 14px/1.8 var(--font-mono); }
 .folio-reader .code-content pre code { color: var(--sand); background: transparent; padding: 14px; white-space: pre; }
 .folio-reader .code-content :is(.hljs-comment,.hljs-quote) { color: var(--folio-wash); }
 .folio-reader .code-expand { display: block; width: 100%; border-top: 1px solid #a5d2e144; font-size: 14px; padding: 10px; }
