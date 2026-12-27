@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爱好 - 展示页</title>
+    <style>
+        :root {
+            --color-gallery-black: #0a0a0a;
+            --color-raised: #1a1a1a;
+            --color-divider: #2a2a2a;
+            --color-amber: #c4956a;
+            --color-white: #ffffff;
+            --color-muted: #8a8a8a;
+            
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --text-display: 72px;
+            --text-heading: 56px;
+            --text-subheading: 36px;
+            --text-body: 14px;
+            --text-label: 11px;
+            
+            --spacing-8: 8px;
+            --spacing-16: 16px;
+            --spacing-24: 24px;
+            --spacing-32: 32px;
+            --spacing-48: 48px;
+            --spacing-64: 64px;
+            --spacing-128: 128px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-family: var(--font-sans), system-ui, sans-serif;
+            background-color: var(--color-gallery-black);
+            color: var(--color-white);
+        }
+
+        body {
+            font-weight: 300;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .nav {
+            padding: var(--spacing-32);
+            border-bottom: 1px solid var(--color-divider);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .nav-brand {
+            font-size: var(--text-subheading);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-32);
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: var(--text-label);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-white);
+            text-decoration: none;
+            font-weight: 300;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-amber);
+        }
+
+        /* Hero Section */
+        .hero {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--spacing-128) var(--spacing-32);
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: var(--text-display);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            margin-bottom: var(--spacing-24);
+        }
+
+        .hero-subtitle {
+            font-size: var(--text-body);
+            color: var(--color-muted);
+            margin-bottom: var(--spacing-48);
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--spacing-128) var(--spacing-32);
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: var(--spacing-128);
+        }
+
+        .section-title {
+            font-size: var(--text-subheading);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            margin-bottom: var(--spacing-48);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-16);
+        }
+
+        .section-label {
+            font-size: var(--text-label);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-amber);
+        }
+
+        /* Music Grid */
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-24);
+        }
+
+        .music-card {
+            background-color: var(--color-raised);
+            border: 1px solid var(--color-divider);
+            border-radius: 2px;
+            overflow: hidden;
+            transition: opacity 0.2s ease;
+            cursor: pointer;
+        }
+
+        .music-card:hover {
+            opacity: 0.9;
+        }
+
+        .music-cover {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background-color: var(--color-divider);
+        }
+
+        .music-info {
+            padding: var(--spacing-16);
+        }
+
+        .music-name {
+            font-size: var(--text-label);
+            line-height: 1.4;
+            margin-bottom: var(--spacing-8);
+            font-weight: 300;
+        }
+
+        .music-artist {
+            font-size: 10px;
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-weight: 300;
+        }
+
+        /* Devices Section */
+        .devices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-16);
+        }
+
+        .device-card {
+            background-color: var(--color-raised);
+            border: 1px solid var(--color-divider);
+            border-radius: 2px;
+            padding: var(--spacing-16);
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .device-card:hover {
+            border-color: var(--color-amber);
+        }
+
+        .device-name {
+            font-size: var(--text-label);
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .device-category {
+            font-size: 10px;
+            color: var(--color-amber);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-top: var(--spacing-8);
+        }
+
+        /* Tags Section */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-16);
+        }
+
+        .tag {
+            background-color: var(--color-raised);
+            border: 1px solid var(--color-divider);
+            border-radius: 2px;
+            padding: var(--spacing-8) var(--spacing-16);
+            font-size: var(--text-label);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-white);
+            transition: all 0.2s ease;
+        }
+
+        .tag:hover {
+            border-color: var(--color-amber);
+            color: var(--color-amber);
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-32);
+            margin-bottom: var(--spacing-128);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-number {
+            font-size: var(--text-heading);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            color: var(--color-amber);
+            margin-bottom: var(--spacing-8);
+        }
+
+        .stat-label {
+            font-size: var(--text-label);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-muted);
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid var(--color-divider);
+            padding: var(--spacing-64) var(--spacing-32);
+            text-align: center;
+            color: var(--color-muted);
+        }
+
+        .footer-text {
+            font-size: var(--text-label);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                padding: var(--spacing-64) var(--spacing-24);
+            }
+
+            .hero-title {
+                font-size: 48px;
+            }
+
+            .nav-links {
+                gap: var(--spacing-16);
+                font-size: 10px;
+            }
+
+            .music-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .devices-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-brand">爱好</div>
+        <ul class="nav-links">
+            <li><a href="#music">音乐</a></li>
+            <li><a href="#devices">设备</a></li>
+            <li><a href="#system">系统</a></li>
+            <li><a href="#tags">标签</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1 class="hero-title">我的爱好</h1>
+        <p class="hero-subtitle">在器物、声响与字句之间寻找热情</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Music Section -->
+        <section class="section" id="music">
+            <div class="section-title">
+                <span class="section-label">01</span>
+                <span>在旋转</span>
+            </div>
+            <div class="music-grid">
+                <div class="music-card">
+                    <div class="music-cover" style="background: linear-gradient(135deg, #c4956a, #1a1a1a);"></div>
+                    <div class="music-info">
+                        <div class="music-name">ハッピーエンド</div>
+                        <div class="music-artist">back number</div>
+                    </div>
+                </div>
+                <div class="music-card">
+                    <div class="music-cover" style="background: linear-gradient(135deg, #2a2a2a, #0a0a0a);"></div>
+                    <div class="music-info">
+                        <div class="music-name">またね幻</div>
+                        <div class="music-artist">ずっと真夜中でいいのに。</div>
+                    </div>
+                </div>
+                <div class="music-card">
+                    <div class="music-cover" style="background: linear-gradient(135deg, #c4956a, #2a2a2a);"></div>
+                    <div class="music-info">
+                        <div class="music-name">lowmotion algae</div>
+                        <div class="music-artist">ずっと真夜中でいいのに。</div>
+                    </div>
+                </div>
+                <div class="music-card">
+                    <div class="music-cover" style="background: linear-gradient(135deg, #1a1a1a, #c4956a);"></div>
+                    <div class="music-info">
+                        <div class="music-name">孤独の肖像</div>
+                        <div class="music-artist">中島みゆき</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats">
+            <div class="stat-item">
+                <div class="stat-number">42</div>
+                <div class="stat-label">歌曲</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">15</div>
+                <div class="stat-label">设备</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">28</div>
+                <div class="stat-label">标签</div>
+            </div>
+        </section>
+
+        <!-- Devices Section -->
+        <section class="section" id="devices">
+            <div class="section-title">
+                <span class="section-label">02</span>
+                <span>我的器物</span>
+            </div>
+            <div class="devices-grid">
+                <div class="device-card">
+                    <div class="device-name">iPhone 14 Pro</div>
+                    <div class="device-category">手机</div>
+                </div>
+                <div class="device-card">
+                    <div class="device-name">MacBook Pro</div>
+                    <div class="device-category">电脑</div>
+                </div>
+                <div class="device-card">
+                    <div class="device-name">iPad Pro</div>
+                    <div class="device-category">平板</div>
+                </div>
+                <div class="device-card">
+                    <div class="device-name">Kindle</div>
+                    <div class="device-category">阅读</div>
+                </div>
+                <div class="device-card">
+                    <div class="device-name">AirPods Pro</div>
+                    <div class="device-category">音频</div>
+                </div>
+                <div class="device-card">
+                    <div class="device-name">Samsung 曲屏</div>
+                    <div class="device-category">显示</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Section -->
+        <section class="section" id="system">
+            <div class="section-title">
+                <span class="section-label">03</span>
+                <span>系统与工具</span>
+            </div>
+            <div class="tags-container">
+                <div class="tag">macOS Ventura</div>
+                <div class="tag">VS Code</div>
+                <div class="tag">Figma</div>
+                <div class="tag">Notion</div>
+                <div class="tag">Arc Browser</div>
+                <div class="tag">Raycast</div>
+                <div class="tag">iTerm2</div>
+                <div class="tag">Git</div>
+            </div>
+        </section>
+
+        <!-- Tags Section -->
+        <section class="section" id="tags">
+            <div class="section-title">
+                <span class="section-label">04</span>
+                <span>标签</span>
+            </div>
+            <div class="tags-container">
+                <div class="tag">设计</div>
+                <div class="tag">前端</div>
+                <div class="tag">摄影</div>
+                <div class="tag">音乐</div>
+                <div class="tag">阅读</div>
+                <div class="tag">旅行</div>
+                <div class="tag">游戏</div>
+                <div class="tag">电影</div>
+                <div class="tag">编程</div>
+                <div class="tag">开源</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="footer-text">© 2024 · 爱好展示</p>
+    </footer>
+</body>
+</html>

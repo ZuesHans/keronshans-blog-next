@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爱好 - 个人展示</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #1a1a1a;
+            --line: #2a2a2a;
+            --accent: #c4956a;
+            --text: #ffffff;
+            --dim: #8a8a8a;
+            --font-heading: 'Space Grotesk', system-ui, sans-serif;
+            --font-body: 'DM Sans', system-ui, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-weight: 400;
+        }
+
+        body {
+            line-height: 1.6;
+        }
+
+        /* 顶栏 */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            font-family: var(--font-heading);
+        }
+
+        nav {
+            display: flex;
+            gap: 24px;
+        }
+
+        nav a {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        /* 主容器 */
+        .wrapper {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 80px 32px;
+        }
+
+        /* Hero */
+        .hero {
+            margin-bottom: 120px;
+        }
+
+        .hero-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            margin-bottom: 16px;
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        .hero-title {
+            font-size: 72px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            margin-bottom: 32px;
+            max-width: 800px;
+            font-family: var(--font-heading);
+        }
+
+        .hero-desc {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            font-size: 14px;
+        }
+
+        .hero-desc-item {
+            color: var(--dim);
+        }
+
+        /* 卡片容器 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 120px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .card-head {
+            padding: 24px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .card-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            margin-bottom: 8px;
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            font-family: var(--font-heading);
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .item-name {
+            flex: 1;
+        }
+
+        .item-tag {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--dim);
+            margin-left: 12px;
+        }
+
+        /* 音乐卡片特殊样式 */
+        .music-card-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line);
+            align-items: center;
+        }
+
+        .music-card-item:last-child {
+            border-bottom: none;
+        }
+
+        .music-cover {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent), var(--line));
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .music-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .music-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .music-artist {
+            font-size: 11px;
+            color: var(--dim);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 标签云 */
+        .tag-collection {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 24px;
+        }
+
+        .tag {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        .tag:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* 数字卡片 */
+        .stat-card {
+            grid-column: span 1;
+        }
+
+        .stat-value {
+            font-size: 56px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-family: var(--font-heading);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--dim);
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        /* 页脚 */
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 60px 32px;
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--dim);
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 16px;
+                padding: 16px;
+            }
+
+            .hero-title {
+                font-size: 48px;
+            }
+            
+            .stat-value {
+                font-size: 42px;
+            }
+
+            .hero-desc {
+                grid-template-columns: 1fr;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .wrapper {
+                padding: 40px 16px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">爱好</div>
+        <nav>
+            <a href="#music">🎵 音乐</a>
+            <a href="#devices">🎮 设备</a>
+            <a href="#system">⚙️ 系统</a>
+            <a href="#tags">🏷️ 标签</a>
+        </nav>
+    </header>
+
+    <div class="wrapper">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-label">个人展示 · 爱好收藏</div>
+            <h1 class="hero-title">我的热情所在</h1>
+            <div class="hero-desc">
+                <div class="hero-desc-item">在这里收集生活中那些有趣的东西——设备、音乐、技术栈与各种标签。</div>
+                <div class="hero-desc-item">这是一个关于品味、选择与追求的展示。</div>
+            </div>
+        </section>
+
+        <!-- 统计卡片 -->
+        <div class="grid">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">192</div>
+                    <div class="stat-label">歌曲</div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">28</div>
+                    <div class="stat-label">设备</div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">系统</div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">42+</div>
+                    <div class="stat-label">标签</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 音乐 -->
+        <div class="grid" id="music">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">在旋转</div>
+                    <div class="card-title">当前播放列表</div>
+                </div>
+                <div class="card-body">
+                    <div class="music-card-item">
+                        <div class="music-cover"></div>
+                        <div class="music-info">
+                            <div class="music-name">ハッピーエンド</div>
+                            <div class="music-artist">back number</div>
+                        </div>
+                    </div>
+                    <div class="music-card-item">
+                        <div class="music-cover"></div>
+                        <div class="music-info">
+                            <div class="music-name">またね幻</div>
+                            <div class="music-artist">ずっと真夜中でいいのに。</div>
+                        </div>
+                    </div>
+                    <div class="music-card-item">
+                        <div class="music-cover"></div>
+                        <div class="music-info">
+                            <div class="music-name">lowmotion algae</div>
+                            <div class="music-artist">ずっと真夜中でいいのに。</div>
+                        </div>
+                    </div>
+                    <div class="music-card-item">
+                        <div class="music-cover"></div>
+                        <div class="music-info">
+                            <div class="music-name">孤独の肖像</div>
+                            <div class="music-artist">中島みゆき</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 音乐流派 -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">流派</div>
+                    <div class="card-title">音乐品味</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">J-Pop / City Pop</div>
+                        <div class="item-tag">40%</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Electronic / Vocaloid</div>
+                        <div class="item-tag">30%</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">OST / Instrumental</div>
+                        <div class="item-tag">20%</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Indie / Alternative</div>
+                        <div class="item-tag">10%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设备 -->
+        <div class="grid" id="devices">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">移动设备</div>
+                    <div class="card-title">手机与平板</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">iPhone 14 Pro</div>
+                        <div class="item-tag">主力</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">iPad Pro 11"</div>
+                        <div class="item-tag">创作</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Android 旗舰</div>
+                        <div class="item-tag">备用</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">计算设备</div>
+                    <div class="card-title">电脑与工作站</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">MacBook Pro M2</div>
+                        <div class="item-tag">开发</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Windows 工作站</div>
+                        <div class="item-tag">创意</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Linux 服务器</div>
+                        <div class="item-tag">后端</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">外设</div>
+                    <div class="card-title">键鼠与周边</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">机械键盘</div>
+                        <div class="item-tag">🎹</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">无线鼠标</div>
+                        <div class="item-tag">🖱️</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">显示器 2x</div>
+                        <div class="item-tag">📺</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">音频</div>
+                    <div class="card-title">耳机与音箱</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">AirPods Pro</div>
+                        <div class="item-tag">随身</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Sony WH-1000XM5</div>
+                        <div class="item-tag">降噪</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Studio Monitors</div>
+                        <div class="item-tag">创作</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 系统与工具 -->
+        <div class="grid" id="system">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">操作系统</div>
+                    <div class="card-title">系统栈</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">macOS Sonoma</div>
+                        <div class="item-tag">日常</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Windows 11 Pro</div>
+                        <div class="item-tag">创意</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Ubuntu 22.04</div>
+                        <div class="item-tag">服务</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">开发工具</div>
+                    <div class="card-title">编程环境</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">VS Code</div>
+                        <div class="item-tag">编辑</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">JetBrains IDE</div>
+                        <div class="item-tag">开发</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">GitHub / Git</div>
+                        <div class="item-tag">版本</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">设计工具</div>
+                    <div class="card-title">创意栈</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">Figma</div>
+                        <div class="item-tag">UI/UX</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Adobe CC</div>
+                        <div class="item-tag">创作</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Blender</div>
+                        <div class="item-tag">3D</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 标签 -->
+        <section id="tags">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">兴趣标签</div>
+                    <div class="card-title">热情所在</div>
+                </div>
+                <div class="tag-collection">
+                    <div class="tag">设计</div>
+                    <div class="tag">前端开发</div>
+                    <div class="tag">后端开发</div>
+                    <div class="tag">全栈</div>
+                    <div class="tag">摄影</div>
+                    <div class="tag">音乐制作</div>
+                    <div class="tag">视频剪辑</div>
+                    <div class="tag">动画</div>
+                    <div class="tag">3D建模</div>
+                    <div class="tag">游戏开发</div>
+                    <div class="tag">阅读</div>
+                    <div class="tag">旅行</div>
+                    <div class="tag">电影</div>
+                    <div class="tag">游戏</div>
+                    <div class="tag">开源</div>
+                    <div class="tag">极简主义</div>
+                    <div class="tag">生产力工具</div>
+                    <div class="tag">黑客文化</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p class="footer-text">© 2024 · 我的爱好展示页</p>
+    </footer>
+</body>
+</html>

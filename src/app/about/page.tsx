@@ -14,6 +14,7 @@ export default function AboutPage() {
       <div><small>Author</small><strong>{author.name}</strong><p>{author.location}</p></div>
       <div><small>Interests</small><p>{author.interests.join("　/　")}</p></div>
       <div><small>Projects</small><Link href="/projects"><strong>项目陈列室 ↗</strong></Link></div>
+      <div><small>Hobbies</small><Link href="/hobbies/"><strong>爱好展示 ↗</strong></Link></div>
     </section>
     <h2>{author.aboutTitle}<small>Notes</small></h2>
     {author.aboutParagraphs.map(text => <p key={text}>{text}</p>)}

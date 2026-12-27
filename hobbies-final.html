@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爱好 - 个人展示</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #1a1a1a;
+            --line: #2a2a2a;
+            --accent: #c4956a;
+            --text: #ffffff;
+            --dim: #8a8a8a;
+            --font-heading: 'Space Grotesk', system-ui, sans-serif;
+            --font-body: 'DM Sans', system-ui, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-weight: 400;
+        }
+
+        body {
+            line-height: 1.6;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            font-family: var(--font-heading);
+        }
+
+        nav {
+            display: flex;
+            gap: 24px;
+        }
+
+        nav a {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        .wrapper {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 80px 32px;
+        }
+
+        .hero {
+            margin-bottom: 120px;
+        }
+
+        .hero-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            margin-bottom: 16px;
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        .hero-title {
+            font-size: 72px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            margin-bottom: 32px;
+            max-width: 800px;
+            font-family: var(--font-heading);
+        }
+
+        .hero-desc {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            font-size: 14px;
+        }
+
+        .hero-desc-item {
+            color: var(--dim);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 120px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .card-head {
+            padding: 24px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .card-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            margin-bottom: 8px;
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            font-family: var(--font-heading);
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .item-name {
+            flex: 1;
+        }
+
+        .item-tag {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--dim);
+            margin-left: 12px;
+        }
+
+        .music-card-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line);
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+            transition: opacity 0.2s;
+        }
+
+        .music-card-item:hover {
+            opacity: 0.8;
+        }
+
+        .music-card-item:last-child {
+            border-bottom: none;
+        }
+
+        .music-cover {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent), var(--line));
+            border-radius: 2px;
+            flex-shrink: 0;
+            object-fit: cover;
+        }
+
+        .music-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .music-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .music-artist {
+            font-size: 11px;
+            color: var(--dim);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tag-collection {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 24px;
+        }
+
+        .tag {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        .tag:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .stat-card {
+            grid-column: span 1;
+        }
+
+        .stat-value {
+            font-size: 56px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-family: var(--font-heading);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--dim);
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 60px 32px;
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--dim);
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 16px;
+                padding: 16px;
+            }
+
+            .hero-title {
+                font-size: 48px;
+            }
+            
+            .stat-value {
+                font-size: 42px;
+            }
+
+            .hero-desc {
+                grid-template-columns: 1fr;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .wrapper {
+                padding: 40px 16px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">爱好</div>
+        <nav>
+            <a href="#music">🎵 音乐</a>
+            <a href="#devices">🎮 设备</a>
+            <a href="#system">⚙️ 系统</a>
+            <a href="#tags">🏷️ 标签</a>
+        </nav>
+    </header>
+
+    <div class="wrapper">
+        <section class="hero">
+            <div class="hero-label">个人展示 · 爱好收藏</div>
+            <h1 class="hero-title">Kerons热情所在</h1>
+            <div class="hero-desc">
+                <div class="hero-desc-item">永远不要缺少从头再来的勇气</div>
+                <div class="hero-desc-item">这是一个关于品味、选择与追求的展示。</div>
+            </div>
+        </section>
+
+        <div class="grid">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">192</div>
+                    <div class="stat-label">歌曲</div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">28</div>
+                    <div class="stat-label">设备</div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">系统</div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="stat-value">42+</div>
+                    <div class="stat-label">标签</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid" id="music">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">在旋转</div>
+                    <div class="card-title">当前播放列表</div>
+                </div>
+                <div class="card-body">
+                    <a href="#" class="music-card-item">
+                        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/bb/47/a3/bb47a36e-57b8-9260-f9a4-d09851145c45/00602557100556.rgb.jpg/100x100bb.jpg" alt="Someone in the Crowd" class="music-cover">
+                        <div class="music-info">
+                            <div class="music-name">Someone in the Crowd</div>
+                            <div class="music-artist">Emma Stone / Callie Hernandez / Sonoya Mizuno / Jessica Rothe</div>
+                        </div>
+                    </a>
+                    <a href="#" class="music-card-item">
+                        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/ae/f2/11aef294-f57c-bab9-c9fc-529162984e62/24UMGIM85348.rgb.jpg/100x100bb.jpg" alt="QZKago Requiem" class="music-cover">
+                        <div class="music-info">
+                            <div class="music-name">QZKago Requiem</div>
+                            <div class="music-artist">t+pazolite</div>
+                        </div>
+                    </a>
+                    <a href="#" class="music-card-item">
+                        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/6f/f4/05/6ff40578-72c8-e9ed-5413-96dc4874cc86/886447932223.jpg/100x100bb.jpg" alt="Record Player" class="music-cover">
+                        <div class="music-info">
+                            <div class="music-name">Record Player</div>
+                            <div class="music-artist">Daisy the Great / AJR</div>
+                        </div>
+                    </a>
+                    <a href="#" class="music-card-item">
+                        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/ab/16/ef/ab16efe9-e7f1-66ec-021c-5592a23f0f9e/17UMGIM88793.rgb.jpg/100x100bb.jpg" alt="Alexander Hamilton" class="music-cover">
+                        <div class="music-info">
+                            <div class="music-name">Alexander Hamilton</div>
+                            <div class="music-artist">Leslie Odom Jr. / Daveed Diggs / Okieriete Onaodowan / Lin-Manuel Miranda / Phillipa Soo / Christopher Jackson / Anthony Ramos / Original Broadway Cast of Hamilton</div>
+                        </div>
+                    </a>
+                    <a href="#" class="music-card-item">
+                        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/ae/f2/11aef294-f57c-bab9-c9fc-529162984e62/24UMGIM85348.rgb.jpg/100x100bb.jpg" alt="Die With A Smile (Acoustic)" class="music-cover">
+                        <div class="music-info">
+                            <div class="music-name">Die With A Smile (Acoustic)</div>
+                            <div class="music-artist">Lady Gaga / Bruno Mars</div>
+                        </div>
+                    </a>
+                    <a href="#" class="music-card-item">
+                        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/6f/f4/05/6ff40578-72c8-e9ed-5413-96dc4874cc86/886447932223.jpg/100x100bb.jpg" alt="Formula" class="music-cover">
+                        <div class="music-info">
+                            <div class="music-name">Formula</div>
+                            <div class="music-artist">Labrinth</div>
+                        </div>
+                    </a>
+                    <a href="#" class="music-card-item">
+                        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music6/v4/68/30/74/683074e2-9a51-a08b-27c3-728c9c4609a6/WYmPx.png/100x100bb.jpg" alt="nuits d'été" class="music-cover">
+                        <div class="music-info">
+                            <div class="music-name">nuits d'été</div>
+                            <div class="music-artist">Oscar Anton / Clementine</div>
+                        </div>
+                    </a>
+                    <a href="#" class="music-card-item">
+                        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music6/v4/68/30/74/683074e2-9a51-a08b-27c3-728c9c4609a6/WYmPx.png/100x100bb.jpg" alt="High By The Beach" class="music-cover">
+                        <div class="music-info">
+                            <div class="music-name">High By The Beach</div>
+                            <div class="music-artist">Lana Del Rey</div>
+                        </div>
+                    </a>
+                    <a href="#" class="music-card-item">
+                        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/ab/16/ef/ab16efe9-e7f1-66ec-021c-5592a23f0f9e/17UMGIM88793.rgb.jpg/100x100bb.jpg" alt="DNA. (Explicit)" class="music-cover">
+                        <div class="music-info">
+                            <div class="music-name">DNA. (Explicit)</div>
+                            <div class="music-artist">Kendrick Lamar</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">喜欢的歌手</div>
+                    <div class="card-title">音乐品味</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">Michael Jackson</div>
+                        <div class="item-tag">40%</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Kendrick Lamar</div>
+                        <div class="item-tag">20%</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Lin-Manuel Miranda</div>
+                        <div class="item-tag">10%</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Ye</div>
+                        <div class="item-tag">20%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid" id="devices">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">设备</div>
+                    <div class="card-title">电子设备</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">iPhone 16 Pro</div>
+                        <div class="item-tag">小手机真好玩</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">iPad Pro 2018</div>
+                        <div class="item-tag">音游好好玩</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">hp elite book G735</div>
+                        <div class="item-tag">感谢学长分享</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">天选 6pro</div>
+                        <div class="item-tag">最爱的小电脑</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">荣耀magicbook</div>
+                        <div class="item-tag">小服务器</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">红米k50p</div>
+                        <div class="item-tag">陪伴高中的青春</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">华为手环4</div>
+                        <div class="item-tag">校赛女生第一奖品</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">外设</div>
+                    <div class="card-title">外设与周边</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">RK98 茶轴</div>
+                        <div class="item-tag">键盘</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">黑峡谷 红轴</div>
+                        <div class="item-tag">键盘</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">各种可爱的玩偶</div>
+                        <div class="item-tag">好喜欢</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">AOC 2k 166HZ</div>
+                        <div class="item-tag">显示器</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid" id="system">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">常用系统</div>
+                    <div class="card-title">电脑与工作站</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">Window 11</div>
+                        <div class="item-tag">换又换不掉用页用不爽</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Debian 服务器</div>
+                        <div class="item-tag"></div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Arch Linux</div>
+                        <div class="item-tag">好美丽</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">开发工具</div>
+                    <div class="card-title">编程环境</div>
+                </div>
+                <div class="card-body">
+                    <div class="item-row">
+                        <div class="item-name">VS Code</div>
+                        <div class="item-tag">编辑</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">JetBrains IDE/Clion Pycharm</div>
+                        <div class="item-tag">开发</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Obsidian</div>
+                        <div class="item-tag">笔记</div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-name">Codex/Pi/Dsh/Muse/Antigravity</div>
+                        <div class="item-tag">Ai</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section id="tags">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-label">兴趣标签</div>
+                    <div class="card-title">热情所在</div>
+                </div>
+                <div class="tag-collection">
+                    <div class="tag">明日香</div>
+                    <div class="tag">C++</div>
+                    <div class="tag">XCPC</div>
+                    <div class="tag">中二节奏</div>
+                    <div class="tag">Golang</div>
+                    <div class="tag">Arch</div>
+                    <div class="tag">2007</div>
+                    <div class="tag">男/He/Him</div>
+                    <div class="tag">音乐剧</div>
+                    <div class="tag">笔电男大</div>
+                    <div class="tag">biohacker</div>
+                    <div class="tag">广州</div>
+                    <div class="tag">P社老战犯</div>
+                    <div class="tag">肥牛评鉴家</div>
+                    <div class="tag">开源</div>
+                    <div class="tag">喜欢猪猪</div>
+                    <div class="tag">Mazda RX-7</div>
+                    <div class="tag">玩原神玩的</div>
+                    <div class="tag">帝国时代2</div>
+                    <div class="tag">三国杀5年收藏者 手杀OL</div>
+                    <div class="tag">INTP</div>
+                    <div class="tag">社交恐惧</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p class="footer-text">© 2024 · 我的爱好展示页</p>
+    </footer>
+</body>
+</html>

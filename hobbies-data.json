@@ -1,0 +1,223 @@
+{
+  "meta": {
+    "title": "Kerons热情所在",
+    "subtitle": "永远不要缺少从头再来的勇气"
+  },
+  "stats": [
+    {
+      "value": "192",
+      "label": "歌曲"
+    },
+    {
+      "value": "28",
+      "label": "设备"
+    },
+    {
+      "value": "15",
+      "label": "系统"
+    },
+    {
+      "value": "42+",
+      "label": "标签"
+    }
+  ],
+  "music": {
+    "title": "当前播放列表",
+    "label": "在旋转",
+    "tracks": [
+      {
+        "name": "Someone in the Crowd",
+        "artist": "Emma Stone / Callie Hernandez / Sonoya Mizuno / Jessica Rothe",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/bb/47/a3/bb47a36e-57b8-9260-f9a4-d09851145c45/00602557100556.rgb.jpg/100x100bb.jpg"
+      },
+      {
+        "name": "QZKago Requiem",
+        "artist": "t+pazolite",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/ae/f2/11aef294-f57c-bab9-c9fc-529162984e62/24UMGIM85348.rgb.jpg/100x100bb.jpg"
+      },
+      {
+        "name": "Record Player",
+        "artist": "Daisy the Great / AJR",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/6f/f4/05/6ff40578-72c8-e9ed-5413-96dc4874cc86/886447932223.jpg/100x100bb.jpg"
+      },
+      {
+        "name": "Alexander Hamilton",
+        "artist": "Leslie Odom Jr. / Daveed Diggs / Okieriete Onaodowan / Lin-Manuel Miranda / Phillipa Soo / Christopher Jackson / Anthony Ramos / Original Broadway Cast of Hamilton",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/ab/16/ef/ab16efe9-e7f1-66ec-021c-5592a23f0f9e/17UMGIM88793.rgb.jpg/100x100bb.jpg"
+      },
+      {
+        "name": "Die With A Smile (Acoustic)",
+        "artist": "Lady Gaga / Bruno Mars",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/ae/f2/11aef294-f57c-bab9-c9fc-529162984e62/24UMGIM85348.rgb.jpg/100x100bb.jpg"
+      },
+      {
+        "name": "Formula",
+        "artist": "Labrinth",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/6f/f4/05/6ff40578-72c8-e9ed-5413-96dc4874cc86/886447932223.jpg/100x100bb.jpg"
+      },
+      {
+        "name": "nuits d'été",
+        "artist": "Oscar Anton / Clementine",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music6/v4/68/30/74/683074e2-9a51-a08b-27c3-728c9c4609a6/WYmPx.png/100x100bb.jpg"
+      },
+      {
+        "name": "High By The Beach",
+        "artist": "Lana Del Rey",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music6/v4/68/30/74/683074e2-9a51-a08b-27c3-728c9c4609a6/WYmPx.png/100x100bb.jpg"
+      },
+      {
+        "name": "DNA. (Explicit)",
+        "artist": "Kendrick Lamar",
+        "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/ab/16/ef/ab16efe9-e7f1-66ec-021c-5592a23f0f9e/17UMGIM88793.rgb.jpg/100x100bb.jpg"
+      }
+    ]
+  },
+  "musicTaste": {
+    "title": "音乐品味",
+    "label": "喜欢的歌手",
+    "items": [
+      {
+        "name": "Michael Jackson",
+        "tag": "40%"
+      },
+      {
+        "name": "Kendrick Lamar",
+        "tag": "20%"
+      },
+      {
+        "name": "Lin-Manuel Miranda",
+        "tag": "10%"
+      },
+      {
+        "name": "Ye",
+        "tag": "20%"
+      }
+      
+    ]
+  },
+  "devices": [
+    {
+      "category": "设备",
+      "title": "电子设备",
+      "items": [
+        {
+          "name": "iPhone 16 Pro",
+          "tag": "小手机真好玩"
+        },
+        {
+          "name": "iPad Pro 2018",
+          "tag": "音游好好玩"
+        },
+        {
+          "name": "hp elite book G735",
+          "tag": "感谢学长分享"
+        },
+        {
+          "name": "天选 6pro",
+          "tag": "最爱的小电脑"
+        },
+        {
+          "name": "荣耀magicbook",
+          "tag": "小服务器"
+        },
+        {
+          "name": "红米k50p",
+          "tag": "陪伴高中的青春"
+        },
+        {
+          "name": "华为手环4",
+          "tag": "校赛女生第一奖品"
+        }
+      ]
+    },
+    {
+      "category": "外设",
+      "title": "  外设与周边",
+      "items": [
+        {
+          "name": " RK98 茶轴",
+          "tag": "键盘"
+        },
+        {
+          "name": "黑峡谷 红轴",
+          "tag": "键盘"
+        },
+        {
+          "name": "各种可爱的玩偶",
+          "tag": "好喜欢"
+        },
+        {
+          "name": "AOC 2k 166HZ",
+          "tag": "显示器"
+        }
+      ]
+    }
+ 
+  ],
+  "systems": [
+       {
+      "category": "常用系统",
+      "title": "电脑与工作站",
+      "items": [
+        {
+          "name": "Window 11",
+          "tag": "换又换不掉用页用不爽"
+        },
+        {
+          "name": "Debian 服务器",
+          "tag": ""
+        },
+        {
+          "name": "Arch Linux",
+          "tag": "好美丽"
+        }
+      ]
+    },
+    {
+      "category": "开发工具",
+      "title": "编程环境",
+      "items": [
+        {
+          "name": "VS Code",
+          "tag": "编辑"
+        },
+        {
+          "name": "JetBrains IDE/Clion Pycharm",
+          "tag": "开发"
+        },
+        {
+          "name": "Obsidian",
+          "tag": "笔记"
+        },
+        {
+          "name": "Codex/Pi/Dsh/Muse/Antigravity",
+          "tag": "Ai"
+        }
+      ]
+    }
+  ],
+  "tags": [
+    "明日香",
+    "C++",
+    "XCPC",
+    "中二节奏",
+    "Golang",
+    "Arch",
+    "2007",
+    "男/He/Him",
+    "音乐剧",
+    "笔电男大",
+    "biohacker",
+    "广州",
+    "P社老战犯",
+    "肥牛评鉴家",
+    "开源",
+    "喜欢猪猪",
+    "Mazda RX-7",
+    "玩原神玩的",
+    "帝国时代2",
+    "三国杀5年收藏者 手杀OL",
+    "INTP",
+    "社交恐惧"
+  ]
+}
