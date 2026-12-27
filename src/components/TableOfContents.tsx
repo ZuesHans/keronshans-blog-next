@@ -42,7 +42,8 @@ export default function TableOfContents() {
       };
     });
 
-    setHeadings(items);
+    const frame = requestAnimationFrame(() => setHeadings(items));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {

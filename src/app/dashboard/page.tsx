@@ -34,7 +34,7 @@ export default function DashboardPage() {
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [snippets, setSnippets] = useState<SnippetRow[]>([]);
   const [detail, setDetail] = useState<Detail | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,7 +47,6 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!authed) return;
     let cancelled = false;
-    setLoading(true);
     Promise.all([
       fetch("/api/admin").then((response) => response.ok ? response.json() : []),
       fetch("/api/snippets").then((response) => response.ok ? response.json() : []),

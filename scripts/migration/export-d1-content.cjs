@@ -26,7 +26,7 @@ function parseArgs(argv) {
       options[arg.slice(2)] = value;
     } else if (arg === "--remote") options.remote = true;
     else if (arg === "--help" || arg === "-h") {
-      console.log("用法：node scripts/export-d1-content.cjs --database <name> --out <json> [--remote]");
+      console.log("用法：node scripts/migration/export-d1-content.cjs --database <name> --out <json> [--remote]");
       process.exit(0);
     } else throw new Error(`未知参数：${arg}`);
   }
@@ -36,7 +36,7 @@ function parseArgs(argv) {
 
 function execute(database, query, remote) {
   const command = process.execPath;
-  const wrangler = path.resolve(__dirname, "..", "node_modules", "wrangler", "bin", "wrangler.js");
+  const wrangler = path.resolve(__dirname, "../..", "node_modules", "wrangler", "bin", "wrangler.js");
   const args = [wrangler, "d1", "execute", database];
   if (remote) args.push("--remote");
   args.push("--command", query, "--json");

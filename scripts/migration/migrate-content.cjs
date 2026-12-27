@@ -79,7 +79,7 @@ try {
   const args = process.argv.slice(2);
   const sourceIndex = args.indexOf("--source");
   const outIndex = args.indexOf("--out");
-  if (sourceIndex < 0 || outIndex < 0 || !args[sourceIndex + 1] || !args[outIndex + 1]) throw new Error("用法：node scripts/migrate-content.cjs --source <Published> --out <migration-map.json>");
+  if (sourceIndex < 0 || outIndex < 0 || !args[sourceIndex + 1] || !args[outIndex + 1]) throw new Error("用法：node scripts/migration/migrate-content.cjs --source <Published> --out <migration-map.json>");
   const source = path.resolve(args[sourceIndex + 1]);
   const output = path.resolve(args[outIndex + 1]);
   if (!fs.existsSync(source) || !fs.statSync(source).isDirectory()) throw new Error(`source 不是目录：${source}`);

@@ -74,15 +74,11 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
   const results = useMemo(() => searchDocuments(documents, query), [documents, query]);
   const normalizedQuery = normalizeSearchQuery(query);
 
-  const requestDocuments = useCallback(async () => {
-    setStatus("loading");
-    try {
-      const nextDocuments = await loadSearchDocuments();
+  const requestDocuments = useCallback(() => {
+    loadSearchDocuments().then((nextDocuments) => {
       setDocuments(nextDocuments);
       setStatus("ready");
-    } catch {
-      setStatus("error");
-    }
+    }).catch(() => setStatus("error"));
   }, []);
 
   useEffect(() => {
@@ -101,14 +97,6 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
   useEffect(() => {
     if (open && status === "idle") void requestDocuments();
   }, [open, requestDocuments, status]);
-
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
-
-  useEffect(() => {
-    if (selectedIndex >= results.length && results.length > 0) setSelectedIndex(results.length - 1);
-  }, [results.length, selectedIndex]);
 
   useEffect(() => {
     resultRefs.current[selectedIndex]?.scrollIntoView({ block: "nearest" });
@@ -182,7 +170,7 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
           <input
             ref={inputRef}
             value={query}
-            onChange={(event) => setQuery(event.target.value.slice(0, SEARCH_QUERY_MAX_LENGTH))}
+            onChange={(event) => { setQuery(event.target.value.slice(0, SEARCH_QUERY_MAX_LENGTH)); setSelectedIndex(0); }}
             onKeyDown={handleInputKeyDown}
             className="search-dialog-input"
             type="search"
@@ -203,11 +191,11 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
         </div>
 
         <div className="search-dialog-body" aria-live="polite">
-          {status === "loading" && <div className="search-dialog-state">正在载入文章索引...</div>}
+          {(status === "idle" || status === "loading") && <div className="search-dialog-state">正在载入文章索引...</div>}
           {status === "error" && (
             <div className="search-dialog-state">
               <p>搜索索引加载失败</p>
-              <button type="button" className="search-retry-button" onClick={() => void requestDocuments()}>
+              <button type="button" className="search-retry-button" onClick={() => { setStatus("loading"); void requestDocuments(); }}>
                 重试
               </button>
             </div>

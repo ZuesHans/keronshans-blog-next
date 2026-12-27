@@ -42,7 +42,12 @@ const nextConfig = {
     unoptimized: true,
   },
   async rewrites() {
-    return [{ source: "/_content/:digest/search.json", destination: "/content/:digest/search.json" }];
+    const preview = process.env.NODE_ENV === "development" && process.env.BLOG_CONTENT_ROOT;
+    return {
+      beforeFiles: preview ? [{ source: "/assets/:asset*", destination: "/api/local-assets/:asset*" }] : [],
+      afterFiles: [{ source: "/_content/:digest/search.json", destination: "/content/:digest/search.json" }],
+      fallback: [],
+    };
   },
   async headers() {
     return [

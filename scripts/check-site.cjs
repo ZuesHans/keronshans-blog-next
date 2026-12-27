@@ -109,8 +109,9 @@ async function main() {
     assert.equal(response.status, 200, file.path);
     assert.equal(crypto.createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex"), file.sha256, file.path);
   }
-  const problems = JSON.parse((await request("/api/problems")).body);
-  for (const row of problems) for (const key of ["note", "analysis", "created_at", "updated_at"]) assert.equal(key in row, false, `Public problem leaks ${key}`);
+  for (const route of ["/problems", "/checkin", "/api/problems", "/api/checkins", "/api/oj-public/problems", "/api/oj-public/daily-stats", "/api/oj-sync"]) {
+    assert.equal((await request(route, {}, "manual")).response.status, 404, route);
+  }
   assert.equal((await fetch(new URL("/api/auth/admin", baseUrl), { method: "POST", body: JSON.stringify({ password: "legacy-probe" }) })).status, 403);
   assert.equal((await request("/dashboard")).body.includes('type="password"'), false, "Production must not offer password login");
   console.log(`${aliases} historical routes, 16 templates, release/search digests and disabled production password login verified.`);

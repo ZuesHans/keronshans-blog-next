@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import type { SiteConfig } from "@/lib/site";
 
-export default function HomeHero() {
+export default function HomeHero({ site }: { site: SiteConfig }) {
   const coverRef = useRef<HTMLElement>(null);
   const [imageReady, setImageReady] = useState(false);
 
@@ -36,13 +37,13 @@ export default function HomeHero() {
   return (
     <section ref={coverRef} className="home-cover" aria-labelledby="homeTitle">
       <div className={`home-cover-image${imageReady ? " is-ready" : ""}`}>
-        <Image src="/about-summer-solstice.png" alt="夏至荷塘" fill priority sizes="100vw"
+        <Image src={site.homepage.cover || "/about-summer-solstice.png"} alt="首页封面" fill priority sizes="100vw"
           onLoad={() => setImageReady(true)} />
       </div>
       <div className="home-cover-shade" aria-hidden="true" />
       <div className="site-shell home-cover-content">
-        <h1 id="homeTitle">Keronshans</h1>
-        <p className="home-lede">这里是一直会打字的小猫...</p>
+        <h1 id="homeTitle">{site.homepage.heroTitle || site.author.name}</h1>
+        <p className="home-lede">{site.homepage.heroDescription}</p>
         <div className="home-cover-actions">
           <Link href="/posts">文章 <ArrowUpRight size={17} aria-hidden="true" /></Link>
           <span aria-hidden="true">/</span>

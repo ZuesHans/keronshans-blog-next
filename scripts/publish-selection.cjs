@@ -3,26 +3,25 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const matter = require("gray-matter");
-const { unified } = require("unified");
-const remarkParse = require("remark-parse").default;
-const { validateMarkdown, sha256 } = require("./content-contract.cjs");
+const { validateMarkdownText, sha256 } = require("./content-contract.cjs");
+const { readSelected, selectionWorkspace, normalizeEmbeddedImages, imageReferences, rewriteImageUrls } = require("./selection-source.cjs");
+const { validateSiteConfig } = require("./site-config.cjs");
 
-const APP_ROOT = path.resolve(__dirname, "..");
 const MANAGED = ["posts", "snippets", "assets", "site.json", "content-registry.json", "content-manifest.json", ".content-export.json", "problems.json"];
 
 function usage() {
   console.log(`用法:
-  node scripts/publish-selection.cjs --file <文章.md> --out <内容仓库> [选项]
+  node scripts/publish-selection.cjs --out <内容仓库> [--file <文章.md>] [--site <site.json>] [选项]
 
-必需参数:
-  --file <路径>             可重复；明确选择要发布的文章
+发布输入（--file 和 --site 至少提供一个）:
   --out <目录>              独立内容仓库目录
+  --file <路径>             可重复；明确选择要发布的文章
+  --site <site.json>        单独或随文章发布站点配置
 
 常用参数:
-  --workspace <目录>        图片允许读取的根目录，默认使用所选文件的共同父目录
+  --workspace <目录>        图片允许读取的根目录，默认识别 Obsidian Vault，否则使用共同父目录
   --kind post|snippet       默认 post
   --target <路径>           输出路径，可重复；默认 posts/<slug>.md
   --commit                  在内容仓库创建 Git 提交
@@ -40,7 +39,7 @@ function usage() {
 
 function parseArgs(argv) {
   const options = { files: [], targets: [], kind: "post", dry_run: false, commit: false, push: false };
-  const valueArgs = new Set(["--file", "--out", "--workspace", "--kind", "--target", "--ref", "--expected-parent-sha", "--message", "--dispatch-repo", "--content-repo", "--accept-removals"]);
+  const valueArgs = new Set(["--file", "--out", "--site", "--workspace", "--kind", "--target", "--ref", "--expected-parent-sha", "--message", "--dispatch-repo", "--content-repo", "--accept-removals"]);
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") { usage(); process.exit(0); }
@@ -59,7 +58,7 @@ function parseArgs(argv) {
     else if (arg === "--allow-empty") options.allow_empty = true;
     else throw new Error(`未知参数：${arg}`);
   }
-  if (!options.files.length || !options.out) throw new Error("必须提供至少一个 --file 和 --out");
+  if ((!options.files.length && !options.site) || !options.out) throw new Error("必须提供 --file 或 --site，以及 --out");
   if (!["post", "snippet"].includes(options.kind)) throw new Error("--kind 只能是 post 或 snippet");
   if (options.targets.length > 0 && options.targets.length !== options.files.length) throw new Error("--target 必须与 --file 一一对应");
   if (options.push && !options.ref) throw new Error("--push 必须明确提供 --ref");
@@ -138,71 +137,42 @@ function walkFiles(root, relative = "") {
   });
 }
 
-function imageReferences(content) {
-  const tree = unified().use(remarkParse).parse(content);
-  const references = [];
-  const definitions = new Map();
-  const collectDefinitions = (node) => {
-    if (node.type === "definition") definitions.set(node.identifier.toLowerCase(), node.url);
-    if (Array.isArray(node.children)) node.children.forEach(collectDefinitions);
-  };
-  collectDefinitions(tree);
-  const visit = (node) => {
-    if (node.type === "image" && typeof node.url === "string") references.push(node.url);
-    if (node.type === "imageReference") {
-      const target = definitions.get(node.identifier.toLowerCase());
-      if (!target) throw new Error(`Missing image definition: ${node.identifier}`);
-      references.push(target);
-    }
-    if (Array.isArray(node.children)) node.children.forEach(visit);
-  };
-  visit(tree);
-  return references;
-}
-
 function localImagePath(reference, articleDir, workspace) {
   const value = String(reference).trim();
   if (/^(?:https?:|data:|javascript:|mailto:)/i.test(value)) return null;
   const clean = decodeURIComponent(value.split(/[?#]/, 1)[0]);
-  if (!clean || clean.startsWith("/") || /^[A-Za-z]:[\\/]/.test(clean)) throw new Error(`图片引用必须是文章旁的相对文件：${reference}`);
-  const absolute = path.resolve(articleDir, clean.replaceAll("/", path.sep));
+  if (!clean || (clean.startsWith("/") && !clean.startsWith("/assets/")) || /^[A-Za-z]:[\\/]/.test(clean)) throw new Error(`图片引用必须是文章旁的相对文件：${reference}`);
+  const absolute = clean.startsWith("/assets/") ? path.resolve(workspace, clean.slice(1)) : path.resolve(articleDir, clean.replaceAll("/", path.sep));
   if (!inside(workspace, absolute)) throw new Error(`图片不能位于工作区之外：${reference}`);
   if (!fs.existsSync(absolute) || !fs.lstatSync(absolute).isFile() || fs.lstatSync(absolute).isSymbolicLink()) throw new Error(`图片不存在或是符号链接：${absolute}`);
   assertRealInside(workspace, absolute, "图片");
   return absolute;
 }
 
-function rewriteImageUrls(content, replacements) {
-  const rewrite = (whole, prefix, url, suffix) => {
-    const unwrapped = url.startsWith("<") && url.endsWith(">") ? url.slice(1, -1) : url;
-    const replacement = replacements.get(unwrapped);
-    if (!replacement) return whole;
-    return `${prefix}${url.startsWith("<") ? `<${replacement}>` : replacement}${suffix}`;
-  };
-  return content.replace(/(!\[[^\]]*\]\()(<[^>]+>|[^)\s]+)([^)]*\))/g, rewrite)
-    .replace(/^(\s{0,3}\[[^\]]+\]:\s*)(<[^>]+>|\S+)(.*)$/gm, rewrite);
+function imageOutputPath(absolute, filePath, workspace, articleId) {
+  const relative = path.relative(path.dirname(filePath), absolute).replaceAll("\\", "/");
+  const filename = /^[a-zA-Z0-9_./-]+$/.test(relative) && !relative.includes("..") ? relative
+    : `${sha256(path.relative(workspace, absolute).replaceAll("\\", "/")).slice(0, 24)}${path.extname(absolute).toLowerCase()}`;
+  return normalizeRelative(`articles/${articleId}/${filename}`, "图片输出路径");
 }
 
-function rewriteSelected(filePath, kind, targetRelative, workspace, assetRoot) {
-  const raw = fs.readFileSync(filePath, "utf8");
-  const parsed = validateMarkdown(filePath, kind);
-  const document = matter(raw);
+function rewriteSelected(document, filePath, kind, targetRelative, workspace, assetRoot) {
+  document.content = normalizeEmbeddedImages(document.content, filePath, workspace);
+  const parsed = validateMarkdownText(matter.stringify(document.content, document.data), filePath, kind);
   const articleId = parsed.data.id;
   const replacements = new Map();
   const assetFiles = [];
   for (const reference of imageReferences(document.content)) {
     const absolute = localImagePath(reference, path.dirname(filePath), workspace);
     if (!absolute) continue;
-    const relativeToArticle = path.relative(path.dirname(filePath), absolute).replaceAll("\\", "/");
-    const assetRelative = normalizeRelative(`articles/${articleId}/${relativeToArticle}`, "图片输出路径");
+    const assetRelative = imageOutputPath(absolute, filePath, workspace, articleId);
     replacements.set(reference, `/assets/${assetRelative}`);
     assetFiles.push({ absolute, relative: assetRelative });
   }
   if (typeof document.data.cover === "string" && !/^(?:https?:|data:)/i.test(document.data.cover)) {
     const coverFile = localImagePath(document.data.cover, path.dirname(filePath), workspace);
     if (coverFile) {
-      const relativeToArticle = path.relative(path.dirname(filePath), coverFile).replaceAll("\\", "/");
-      const assetRelative = normalizeRelative(`articles/${articleId}/${relativeToArticle}`, "封面输出路径");
+      const assetRelative = imageOutputPath(coverFile, filePath, workspace, articleId);
       replacements.set(document.data.cover, `/assets/${assetRelative}`);
       assetFiles.push({ absolute: coverFile, relative: assetRelative });
       document.data.cover = `assets/${assetRelative}`;
@@ -210,6 +180,7 @@ function rewriteSelected(filePath, kind, targetRelative, workspace, assetRoot) {
   }
   document.content = rewriteImageUrls(document.content, replacements);
   const output = matter.stringify(document.content, document.data);
+  validateMarkdownText(output, filePath, kind);
   const destination = path.join(assetRoot, targetRelative);
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.writeFileSync(destination, output.replaceAll("\r\n", "\n"), "utf8");
@@ -243,6 +214,24 @@ function gitHead(directory) {
   return result.status === 0 ? result.stdout.trim() : "";
 }
 
+function copySiteSettings(siteFile, published) {
+  const source = absoluteFile(siteFile, "站点配置");
+  const site = validateSiteConfig(JSON.parse(fs.readFileSync(source, "utf8")));
+  const root = path.dirname(source);
+  for (const reference of [site.author.avatar, site.homepage?.cover].filter(Boolean)) {
+    const relative = String(reference).replace(/^\//, "");
+    if (!relative.startsWith("assets/")) continue;
+    const from = path.resolve(root, relative);
+    if (!inside(root, from)) throw new Error(`站点图片超出内容库：${reference}`);
+    assertRealInside(root, from, "站点图片");
+    if (!fs.lstatSync(from).isFile() || fs.lstatSync(from).isSymbolicLink()) throw new Error(`站点图片不是普通文件：${reference}`);
+    const to = path.join(published, relative);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(from, to);
+  }
+  fs.writeFileSync(path.join(published, "site.json"), `${JSON.stringify(site, null, 2)}\n`);
+}
+
 function runPublisher(source, out, options, dryRun = false) {
   const args = [path.join(__dirname, "publish-content.cjs"), "--source", source, "--out", out];
   if (dryRun) args.push("--dry-run");
@@ -272,19 +261,20 @@ function changedFiles(before, after) {
   return paths.filter((item) => before.get(item) !== after.get(item)).map((item) => ({ path: item, change: before.has(item) ? (after.has(item) ? "changed" : "removed") : "added" }));
 }
 
-function buildPublished(out, options, workspace) {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), `keronshans-selection-${process.pid}-`));
+function buildPublished(tempRoot, out, options, workspace) {
   const published = path.join(tempRoot, "Published");
   for (const name of MANAGED) copyIfExists(path.join(out, name), path.join(published, name));
   for (const directory of ["posts", "snippets", "assets"]) fs.mkdirSync(path.join(published, directory), { recursive: true });
   ensureSite(published, out);
+  if (options.site) copySiteSettings(options.site, published);
   const selected = [];
   const selectedIds = new Set();
   for (let i = 0; i < options.files.length; i += 1) {
     const filePath = absoluteFile(options.files[i], "选中文件");
-    if (!inside(workspace, filePath)) throw new Error(`选中文件不在工作区内：${filePath}`);
-    assertRealInside(workspace, filePath, "选中文件");
-    const parsed = matter(fs.readFileSync(filePath, "utf8"));
+    const articleWorkspace = options.workspace ? workspace : selectionWorkspace([filePath], path.dirname(filePath));
+    if (!inside(articleWorkspace, filePath)) throw new Error(`选中文件不在工作区内：${filePath}`);
+    assertRealInside(articleWorkspace, filePath, "选中文件");
+    const parsed = readSelected(filePath, options.kind);
     if (parsed.data.kind && parsed.data.kind !== options.kind) throw new Error(`文件 kind 与 --kind 不一致：${filePath}`);
     if (selectedIds.has(parsed.data.id)) throw new Error(`同一批次不能重复选择内容 ID：${parsed.data.id}`);
     selectedIds.add(parsed.data.id);
@@ -293,25 +283,30 @@ function buildPublished(out, options, workspace) {
     const expectedPrefix = options.kind === "post" ? "posts/" : "snippets/";
     if (!targetRelative.startsWith(expectedPrefix) || !targetRelative.endsWith(".md")) throw new Error(`--target 必须位于 ${expectedPrefix} 下：${targetRelative}`);
     const targetPath = path.join(published, targetRelative);
-    if (fs.existsSync(targetPath) && matter(fs.readFileSync(targetPath, "utf8")).data.id !== parsed.data.id) throw new Error(`目标文件属于其他内容 ID：${targetRelative}`);
+    if (fs.existsSync(targetPath)) {
+      const existing = matter(fs.readFileSync(targetPath, "utf8")).data;
+      if (existing.id !== parsed.data.id) throw new Error("目标文件属于其他内容 ID：" + targetRelative);
+      if (parsed.keepPublishedDate) parsed.data.date = existing.date;
+    }
     removeExistingId(published, options.kind, parsed.data.id);
-    selected.push(rewriteSelected(filePath, options.kind, targetRelative, workspace, published));
+    selected.push(rewriteSelected(parsed, filePath, options.kind, targetRelative, articleWorkspace, published));
   }
-  return { tempRoot, published, selected };
+  return selected;
 }
 
-async function main() {
-  const options = parseArgs(process.argv.slice(2));
+function publishSelection(argv, preview) {
+  const options = parseArgs(argv);
   const files = options.files.map((file) => absoluteFile(file, "选中文件"));
-  const workspace = absoluteDirectory(options.workspace || commonAncestor(files), "工作区");
+  const workspace = absoluteDirectory(options.workspace || (files.length ? selectionWorkspace(files, commonAncestor(files)) : path.dirname(path.resolve(options.site))), "工作区");
   const out = absoluteDirectory(options.out, "内容仓库");
   const expectedParentSha = options.expected_parent_sha || gitHead(out);
   const before = snapshotTree(out);
-  const assembled = buildPublished(out, options, workspace);
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "keronshans-selection-"));
   try {
+    const selected = buildPublished(tempRoot, out, options, workspace);
     const candidateOut = fs.mkdtempSync(path.join(os.tmpdir(), `keronshans-selection-out-${process.pid}-`));
     try {
-      runPublisher(assembled.tempRoot, candidateOut, { ...options, commit: false, push: false, dispatch_repo: "", content_repo: "", expected_parent_sha: "" }, false);
+      runPublisher(tempRoot, candidateOut, { ...options, commit: false, push: false, dispatch_repo: "", content_repo: "", expected_parent_sha: "" }, false);
       const afterCandidate = snapshotTree(candidateOut);
       const changes = changedFiles(before, afterCandidate);
       let drySummary = {};
@@ -319,23 +314,28 @@ async function main() {
       const summary = {
         ok: true,
         mode: options.dry_run ? "dry-run" : (options.commit ? "commit" : "validate"),
-        selected: assembled.selected.map((item) => ({ id: item.id, slug: item.slug, path: item.targetRelative })),
-        referencedAssets: [...new Set(assembled.selected.flatMap((item) => item.assets.map((asset) => `assets/${asset.relative}`)))].sort(),
+        selected: selected.map((item) => ({ id: item.id, slug: item.slug, path: item.targetRelative })),
+        siteIncluded: Boolean(options.site),
+        referencedAssets: [...new Set(selected.flatMap((item) => item.assets.map((asset) => `assets/${asset.relative}`)))].sort(),
         changedFiles: changes,
         changedFileCount: changes.length,
         expectedParentSha: expectedParentSha || null,
         snapshotDigest: drySummary.snapshotDigest || null,
       };
-      if (options.dry_run) { console.log(JSON.stringify(summary, null, 2)); return; }
-      runPublisher(assembled.tempRoot, out, { ...options, expected_parent_sha: expectedParentSha }, false);
-      const result = { ...summary, commitSha: gitHead(out) || null };
-      console.log(JSON.stringify(result, null, 2));
+      if (preview) return preview(candidateOut, summary);
+      if (options.dry_run) return summary;
+      runPublisher(tempRoot, out, { ...options, expected_parent_sha: expectedParentSha }, false);
+      return { ...summary, commitSha: gitHead(out) || null };
     } finally {
       fs.rmSync(candidateOut, { recursive: true, force: true });
     }
   } finally {
-    fs.rmSync(assembled.tempRoot, { recursive: true, force: true });
+    fs.rmSync(tempRoot, { recursive: true, force: true });
   }
 }
 
-main().catch((error) => { console.error(`[publish-selection] ${error.message}`); process.exitCode = 1; });
+if (require.main === module) {
+  try { console.log(JSON.stringify(publishSelection(process.argv.slice(2)), null, 2)); }
+  catch (error) { console.error("[publish-selection]", error.message); process.exitCode = 1; }
+}
+module.exports = { publishSelection };

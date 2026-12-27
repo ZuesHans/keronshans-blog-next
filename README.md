@@ -1,10 +1,30 @@
 # Keronshans Blog 1.0
 
-Next.js 15 App Router + React 19，经 OpenNext 部署为 Cloudflare Worker。公开正文来自独立私有 Git 内容仓库，框架仓库不再保存正文、数据库文件或生成产物。当前架构见 [PROJECT_MAP](docs/PROJECT_MAP.md)，发行范围见 [ADR](docs/adr/0004-release-v1-scope.md)。
+这是网站的开发仓库。Next.js 16 和 React 19 负责页面与 API，OpenNext 将网站打包为 Cloudflare Worker。文章、模板和站点配置保存在独立的私有内容仓库，`release.json` 指定网站使用的内容版本。
+
+## 写一篇文章
+
+用任意编辑器写 Markdown。第一行可以写 `# 文章标题`，正文支持公式、代码块和相对路径图片。安装依赖后，在本仓库运行下面的命令，打开终端打印的文章地址。
+
+```powershell
+npm run post -- "C:\Notes\二分查找.md"
+```
+
+只检查变更加 `--dry-run`。确认后加 `--publish` 会提交并推送独立内容仓库、更新本地 `release.json`，网站上线仍需单独部署。详见[写作指南](docs/CONTENT-PUBLISHING.md)。
+
+## 从哪里开始
+
+| 要做的事 | 入口 |
+| --- | --- |
+| 改页面、组件、配色 | `src/app/`、`src/components/`、`src/themes/` |
+| 改首页精选、个人简介、分类或导航 | 作者目录的 `site.json`，字段示例见 [站点默认值](src/content/site-defaults.json) |
+| 写文章、上传配图、更新站点配置 | [命令行发布指南](docs/CONTENT-PUBLISHING.md) |
+| 查内容读取、搜索、互动或迁移脚本 | [项目结构和数据流](docs/PROJECT_MAP.md) |
+| 查构建与上线流程 | [发行范围](docs/adr/0004-release-v1-scope.md) 和 [GitHub Actions](.github/workflows/deploy.yml) |
 
 ## 本地运行
 
-需要 Node.js 24、npm、Git，以及独立内容仓库的读取权限。
+需要 Node.js 24、npm 和 Git。`npm run check` 可以独立运行，启动网站和构建还需要独立内容仓库的读取权限。
 
 ```powershell
 npm ci
@@ -32,10 +52,8 @@ GitHub 每次 main push/PR 无条件运行检查。生产 workflow 只接受 mai
 
 ## 内容与安全
 
-选择式 publisher 只导出明确选中的 schema v1 Markdown 和图片引用闭包；整库 publisher 仅扫描 `Published/`。先 dry-run 再创建内容提交，随后在框架 `release.json` 更新 SHA。稳定 ID 不随 slug 改变，旧地址 308，撤稿地址 410。正文 API 只读，D1 仅用于互动和运行数据。详见 [CONTENT-PUBLISHING](docs/CONTENT-PUBLISHING.md)。
+选文发布只导出指定的 Markdown 和引用图片，自动补齐文章元数据。整库发布仅扫描 `Published/`。旧地址返回 308，撤稿地址返回 410。正文 API 只读，D1 用于互动和运行数据。详见 [CONTENT-PUBLISHING](docs/CONTENT-PUBLISHING.md)。
 
 生产后台默认关闭：`PRODUCTION_ADMIN_ENABLED=false`，旧密码和 HMAC 会话不再用于生产认证。后续启用必须配置 Access 的 team domain、AUD、管理员 sub，并显式开启。密码仅用于本地开发。无 Turnstile 配置时生产评论/点赞写入关闭；已有评论和计数仍可读取。
-
-桌面管理器：`npm run manager`。默认作者目录在 Documents/keronshans-author/Published，支持草稿/可发布状态、稳定 ID、并发修改检测和本地备份。发布到独立内容仓库后再更新发行 pin。
 
 未来的平台完整规划保留在 [PLATFORM-REBUILD-SPEC](docs/PLATFORM-REBUILD-SPEC.md)，其中独立 controller、GitHub App/OIDC 和外部封存存储属于后续范围，不能视为本版已上线功能。

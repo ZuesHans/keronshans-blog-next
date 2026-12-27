@@ -15,7 +15,8 @@ export default function BinaryRain() {
       duration: 8 + Math.random() * 15,
       chars: Array.from({ length: 20 }, () => chars[Math.floor(Math.random() * chars.length)]).join(""),
     }));
-    setColumns(cols);
+    const frame = requestAnimationFrame(() => setColumns(cols));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (

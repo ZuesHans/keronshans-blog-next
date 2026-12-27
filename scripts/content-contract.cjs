@@ -4,8 +4,8 @@ const crypto = require("node:crypto");
 const matter = require("gray-matter");
 const { unified } = require("unified");
 const remarkParse = require("remark-parse").default;
+const { validateSiteConfig, normalizeSiteConfig } = require("./site-config.cjs");
 
-const POST_CATEGORIES = new Set(["algorithm", "review", "study", "collection", "journal"]);
 const LANGUAGES = new Set(["cpp", "python", "javascript", "typescript", "bash", "plaintext"]);
 const POST_FIELDS = new Set(["schemaVersion", "kind", "id", "slug", "status", "title", "date", "updatedAt", "category", "tags", "description", "pinned", "aliases", "cover"]);
 const SNIPPET_FIELDS = new Set(["schemaVersion", "kind", "id", "slug", "status", "title", "updatedAt", "tags", "description", "language"]);
@@ -62,7 +62,7 @@ function validatePost(data) {
   if (!data.title.trim()) fail("title 不能为空");
   assertDate(data.date, "date");
   assertUpdatedAt(data.updatedAt);
-  if (!POST_CATEGORIES.has(data.category)) fail(`category 无效：${data.category}`);
+  if (typeof data.category !== "string" || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(data.category)) fail(`category 无效：${data.category}`);
   assertList(data.tags, "tags");
   assertString(data.description, "description", 240);
   if (typeof data.pinned !== "boolean") fail("pinned 必须是 boolean");
@@ -88,14 +88,18 @@ function validateSnippet(data, body) {
 }
 
 function validateMarkdown(filePath, kind, allowLegacy = false) {
-  const raw = fs.readFileSync(filePath);
+  return validateMarkdownText(fs.readFileSync(filePath, "utf8"), filePath, kind, allowLegacy);
+}
+
+function validateMarkdownText(text, filePath, kind, allowLegacy = false) {
+  const raw = Buffer.from(text, "utf8");
   if (raw.length > MAX_POST_BYTES) fail(`${kind} 超过 2 MiB：${filePath}`);
   if (raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf) fail(`文本包含 BOM：${filePath}`);
-  const text = raw.toString("utf8");
   if (/\r\n/.test(text)) fail(`文本必须使用 LF 换行：${filePath}`);
   const parsed = matter(text);
-  if (parsed.content.includes("[[") || /!\[\[/.test(parsed.content)) fail(`不支持 Obsidian 双链或嵌入：${filePath}`);
   const markdownTree = unified().use(remarkParse).parse(parsed.content);
+  const hasWikiSyntax = (node) => node.type === "text" && node.value.includes("[[") || Array.isArray(node.children) && node.children.some(hasWikiSyntax);
+  if (hasWikiSyntax(markdownTree)) fail(`不支持 Obsidian 笔记双链或嵌入：${filePath}`);
   if (containsRawHtml(markdownTree)) fail(`不支持原始 HTML：${filePath}`);
   validateMarkdownLinks(markdownTree, filePath);
   if (/!\[[^\]]*\]\(([^)]+)\)/g.test(parsed.content)) {
@@ -117,35 +121,12 @@ function validateMarkdown(filePath, kind, allowLegacy = false) {
 function validateSite(sitePath) {
   let site;
   try { site = JSON.parse(fs.readFileSync(sitePath, "utf8")); } catch (error) { fail(`site.json 无效：${error.message}`); }
-  const allowed = new Set(["schemaVersion", "siteId", "title", "description", "author", "navigation", "socialLinks"]);
-  assertNoUnknownFields(site, allowed, "site.json ");
-  if (site.schemaVersion !== 1 || site.siteId !== "keronshans") fail("site.json schemaVersion/siteId 无效");
-  assertString(site.title, "site.title", 80);
-  assertString(site.description, "site.description", 240);
-  if (!site.author || typeof site.author !== "object" || Array.isArray(site.author)) fail("site.author 无效");
-  assertNoUnknownFields(site.author, new Set(["name", "avatar"]), "site.author ");
-  assertString(site.author.name, "site.author.name", 80);
-  if (site.author.avatar !== undefined) assertString(site.author.avatar, "site.author.avatar", 300);
-  validateSiteLinks(site.navigation, "navigation", 12);
-  validateSiteLinks(site.socialLinks, "socialLinks", 8);
-  return site;
+  try { return normalizeSiteConfig(validateSiteConfig(site)); } catch (error) { fail(error.message); }
 }
 
 function isAllowedLink(value) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return /^(?:https:\/\/|mailto:)/i.test(value);
   return !value.startsWith("//") && !value.includes("\u0000");
-}
-
-function validateSiteLinks(value, label, maxItems) {
-  if (value === undefined) return;
-  if (!Array.isArray(value) || value.length > maxItems) fail(`site.${label} 无效`);
-  for (const item of value) {
-    if (!item || typeof item !== "object" || Array.isArray(item)) fail(`site.${label} 项无效`);
-    assertNoUnknownFields(item, new Set(["label", "href"]), `site.${label} `);
-    assertString(item.label, `site.${label}.label`, 30);
-    assertString(item.href, `site.${label}.href`, 500);
-    if (!isAllowedLink(item.href)) fail(`site.${label}.href 协议不受支持：${item.href}`);
-  }
 }
 
 function containsRawHtml(node) {
@@ -281,19 +262,27 @@ function validatePublishedRoot(published, { allowLegacy = false, previousRegistr
   for (const file of posts) {
     const parsed = validateMarkdown(file.absolute, "post", allowLegacy);
     if (parsed.data?.status === "draft" || parsed.legacy) continue;
+    if (!site.categories.some((category) => category.id === parsed.data.category)) fail(`文章分类未在 site.json 中定义：${parsed.data.category} (${file.relative})`);
     readyPosts.push(file);
-    imageReferences(parsed.content).forEach((reference) => assetReferences.add(assetReference(reference)));
-    if (parsed.data?.cover) assetReferences.add(assetReference(parsed.data.cover));
+    imageReferences(parsed.content).forEach((reference) => { const asset = assetReference(reference); if (asset) assetReferences.add(asset); });
+    if (parsed.data?.cover) { const asset = assetReference(parsed.data.cover); if (asset) assetReferences.add(asset); }
     addIdentity(parsed.data, file.relative, "post");
   }
   for (const file of snippets) {
     const parsed = validateMarkdown(file.absolute, "snippet", allowLegacy);
     if (parsed.data?.status === "draft" || parsed.legacy) continue;
     readySnippets.push(file);
-    imageReferences(parsed.content).forEach((reference) => assetReferences.add(assetReference(reference)));
+    imageReferences(parsed.content).forEach((reference) => { const asset = assetReference(reference); if (asset) assetReferences.add(asset); });
     addIdentity(parsed.data, file.relative, "snippet");
   }
-  if (typeof site.author.avatar === "string") assetReferences.add(assetReference(site.author.avatar));
+  if (typeof site.author.avatar === "string" && /^\/?assets\//.test(site.author.avatar)) {
+    const avatarAsset = assetReference(site.author.avatar);
+    if (avatarAsset) assetReferences.add(avatarAsset);
+  }
+  if (typeof site.homepage?.cover === "string" && /^\/?assets\//.test(site.homepage.cover)) {
+    const coverAsset = assetReference(site.homepage.cover);
+    if (coverAsset) assetReferences.add(coverAsset);
+  }
   const assetMap = new Map(assets.map((file) => [file.relative, file]));
   const selectedAssets = [];
   for (const reference of assetReferences) {
@@ -391,4 +380,4 @@ function validatePublishedRoot(published, { allowLegacy = false, previousRegistr
   return { site, posts, snippets, assets: selectedAssets, readyPosts, readySnippets, removedIds, previousActiveIds: previousEntries.filter((entry) => entry.state !== "withdrawn").map((entry) => entry.id), sourceSnapshot, registry, manifest: { ...manifestCore, snapshotDigest: sha256(jcs(manifestCore)) } };
 }
 
-module.exports = { MAX_EXPORT_BYTES, validatePublishedRoot, validateMarkdown, validateSite, sha256, jcs, imageReferences };
+module.exports = { MAX_EXPORT_BYTES, validatePublishedRoot, validateMarkdown, validateMarkdownText, validateSite, sha256, jcs, imageReferences };

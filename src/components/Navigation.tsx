@@ -7,42 +7,30 @@ import { Link } from "next-view-transitions";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
 import AppearancePicker from "@/components/AppearancePicker";
 import SearchDialog from "@/components/SearchDialog";
-import { BLOG_AVATAR } from "@/lib/identity";
+import type { SiteConfig } from "@/lib/site";
 
-const PRIMARY_NAV_ITEMS = [
-  { id: "home", label: "首页", href: "/" },
-  { id: "posts", label: "文章", href: "/posts" },
-  { id: "problems", label: "题单", href: "/problems" },
-  { id: "snippets", label: "模板", href: "/templates" },
-];
+function navId(href: string) { return href.startsWith("/") ? href.split(/[/?#]/).filter(Boolean)[0] || "home" : href; }
 
-const MORE_NAV_ITEMS = [
-  { id: "checkin", label: "打卡", href: "/checkin" },
-  { id: "tools", label: "工具", href: "/tools" },
-  { id: "projects", label: "展示", href: "/projects" },
-  { id: "about", label: "关于", href: "/about" },
-  { id: "dashboard", label: "管理", href: "/dashboard" },
-  { id: "friends", label: "友链", href: "/friends" },
-];
+const friendsNavItem = { id: "friends", label: "友链", href: "/friends" };
 
-const ALL_NAV_ITEMS = [...PRIMARY_NAV_ITEMS, ...MORE_NAV_ITEMS];
-
-export default function Navigation() {
+export default function Navigation({ site }: { site: SiteConfig }) {
   const pathname = usePathname();
-  const [active, setActive] = useState("home");
+  return <NavigationBar key={pathname} pathname={pathname} site={site} />;
+}
+
+function NavigationBar({ site, pathname }: { site: SiteConfig; pathname: string }) {
+  const allNavItems = site.navigation.map((item) => ({ ...item, id: navId(item.href) }));
+  if (!allNavItems.some((item) => item.id === friendsNavItem.id)) {
+    allNavItems.push(friendsNavItem);
+  }
+  const primaryNavItems = allNavItems.slice(0, 4);
+  const moreNavItems = allNavItems.slice(4);
+  const active = navId(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const segments = pathname.split("/").filter(Boolean);
-    setActive(segments[0] || "home");
-    setMenuOpen(false);
-    setMoreOpen(false);
-    setSearchOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -82,8 +70,7 @@ export default function Navigation() {
     };
   }, []);
 
-  const handleNav = useCallback((id: string) => {
-    setActive(id);
+  const handleNav = useCallback(() => {
     setMenuOpen(false);
     setMoreOpen(false);
   }, []);
@@ -100,22 +87,22 @@ export default function Navigation() {
     <>
       <nav className={`site-navigation ${scrolled ? "is-scrolled" : ""} ${onCover ? "is-on-cover" : ""}`} aria-label="主要导航">
         <div className="site-navigation-shell">
-          <Link href="/" className="site-brand" onClick={() => handleNav("home")} aria-label="Keronshans 首页">
-            <Image className="site-brand-mark object-cover" src={BLOG_AVATAR} width={32} height={32} loading="eager" alt="" />
-            <span>Keronshans</span>
+          <Link href="/" className="site-brand" onClick={handleNav} aria-label={`${site.author.name} 首页`}>
+            <Image className="site-brand-mark object-cover" src={site.author.avatar} width={32} height={32} loading="eager" alt="" />
+            <span>{site.author.name}</span>
           </Link>
 
           <div className="site-navigation-primary">
-            {PRIMARY_NAV_ITEMS.map((item) => (
-              <Link key={item.id} href={item.href} onClick={() => handleNav(item.id)} className={`site-navigation-link ${active === item.id ? "is-active" : ""}`}>
+            {primaryNavItems.map((item) => (
+              <Link key={item.href} href={item.href} onClick={handleNav} className={`site-navigation-link ${active === item.id ? "is-active" : ""}`}>
                 {item.label}
               </Link>
             ))}
 
-            <div className="site-more-menu" ref={moreMenuRef}>
+            {moreNavItems.length > 0 && <div className="site-more-menu" ref={moreMenuRef}>
               <button
                 type="button"
-                className={`site-navigation-link ${MORE_NAV_ITEMS.some((item) => item.id === active) ? "is-active" : ""}`}
+                className={`site-navigation-link ${moreNavItems.some((item) => item.id === active) ? "is-active" : ""}`}
                 onClick={() => setMoreOpen((open) => !open)}
                 aria-expanded={moreOpen}
                 aria-haspopup="menu"
@@ -125,14 +112,14 @@ export default function Navigation() {
               </button>
               {moreOpen && (
                 <div className="site-more-popover" role="menu">
-                  {MORE_NAV_ITEMS.map((item) => (
-                    <Link key={item.id} href={item.href} role="menuitem" onClick={() => handleNav(item.id)} className={active === item.id ? "is-active" : ""}>
+                  {moreNavItems.map((item) => (
+                    <Link key={item.href} href={item.href} role="menuitem" onClick={handleNav} className={active === item.id ? "is-active" : ""}>
                       {item.label}
                     </Link>
                   ))}
                 </div>
               )}
-            </div>
+            </div>}
           </div>
 
           <div className="site-navigation-actions">
@@ -162,8 +149,8 @@ export default function Navigation() {
         <div className="site-mobile-overlay">
           <button className="site-mobile-backdrop" onClick={() => setMenuOpen(false)} aria-label="关闭菜单" />
           <div className="site-mobile-panel">
-            {ALL_NAV_ITEMS.map((item) => (
-              <Link key={item.id} href={item.href} onClick={() => handleNav(item.id)} className={active === item.id ? "is-active" : ""}>
+            {allNavItems.map((item) => (
+              <Link key={item.href} href={item.href} onClick={handleNav} className={active === item.id ? "is-active" : ""}>
                 {item.label}
               </Link>
             ))}

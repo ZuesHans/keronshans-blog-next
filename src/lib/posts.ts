@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import { CATEGORY_GROUPS, getCategoryColorClass } from "./categories";
+import { CATEGORY_GROUPS, getCategoryColorClass, getCategoryGroups } from "./categories";
 import { normalizeSearchContent, type SearchDocument } from "./search";
 import { POSTS_DIR } from "./contentRoot";
 import { readContentRegistry } from "./contentRegistry";
@@ -31,16 +31,18 @@ export interface PostData extends PostMeta {
 }
 
 function parseCategory(filename: string): string {
-  if (filename.startsWith("KH") || filename.startsWith("ZU_")) return "算法学习";
-  if (filename.startsWith("wp_")) return "题目复盘";
-  if (filename.startsWith("sp_")) return "专题集合";
-  if (filename.toLowerCase() === "diary.md") return "碎碎念";
-  if (filename === "三国杀武将.md") return "碎碎念";
-  return "学习笔记";
+  const id = filename.startsWith("KH") || filename.startsWith("ZU_") ? "algorithm"
+    : filename.startsWith("wp_") ? "review"
+      : filename.startsWith("sp_") ? "collection"
+        : (filename.toLowerCase() === "diary.md" || filename === "三国杀武将.md") ? "journal" : "study";
+  return getCategoryGroups().find((group) => group.id === id)?.name || ({ algorithm: "算法学习", review: "题目复盘", collection: "专题集合", journal: "碎碎念", study: "学习笔记" }[id] || "学习笔记");
 }
 
 function normalizeCategory(value: unknown, filename: string): string {
   const category = String(value || "").trim();
+  const configured = getCategoryGroups();
+  const configuredById = configured.find((group) => group.id === category);
+  if (configuredById) return configuredById.name;
   const aliases: Record<string, string> = {
     algorithm: "算法学习",
     review: "题目复盘",
@@ -52,7 +54,7 @@ function normalizeCategory(value: unknown, filename: string): string {
     专题训练: "专题集合",
   };
   if (aliases[category]) return aliases[category];
-  if (CATEGORY_GROUPS.some((group) => group.name === category)) return category;
+  if (configured.some((group) => group.name === category)) return category;
   return parseCategory(filename);
 }
 

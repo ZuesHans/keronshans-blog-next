@@ -67,7 +67,7 @@ function parseArgs(argv) {
       options[arg.slice(2).replaceAll("-", "_")] = value;
     } else if (arg === "--apply") options.apply = true;
     else if (arg === "--help" || arg === "-h") {
-      console.log("用法：node scripts/merge-content.cjs --d1 <export.json> --local <content> --out <candidate> [--migration <map.json>] [--previous-registry <registry.json>] [--report <report.json>] [--apply]");
+      console.log("用法：node scripts/migration/merge-content.cjs --d1 <export.json> --local <content> --out <candidate> [--migration <map.json>] [--previous-registry <registry.json>] [--report <report.json>] [--apply]");
       process.exit(0);
     } else throw new Error(`未知参数：${arg}`);
   }

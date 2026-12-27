@@ -1,3 +1,5 @@
+import { getSiteConfig, type SiteCategory } from "./site";
+
 export const CATEGORY_GROUPS = [
   {
     name: "算法学习",
@@ -25,6 +27,11 @@ export const CATEGORY_GROUPS = [
     accent: "var(--neon-yellow)",
   },
 ] as const;
+
+export function getCategoryGroups(): Array<SiteCategory & { accent: string }> {
+  return getSiteConfig().categories
+    .map((group) => ({ ...group, accent: group.accent || "var(--neon-accent)" }));
+}
 
 export function getCategoryColorClass(category: string): string {
   switch (category) {

@@ -19,7 +19,7 @@ function parseArgs(argv) {
     } else if (arg === "--allow-unresolved") {
       options.allowUnresolved = true;
     } else if (arg === "--help" || arg === "-h") {
-      console.log("用法：node scripts/audit-migration-map.cjs [--map <migration-map.json>] [--source <content-root>] [--allow-unresolved]");
+      console.log("用法：node scripts/migration/audit-migration-map.cjs [--map <migration-map.json>] [--source <content-root>] [--allow-unresolved]");
       process.exit(0);
     } else {
       throw new Error(`未知参数：${arg}`);

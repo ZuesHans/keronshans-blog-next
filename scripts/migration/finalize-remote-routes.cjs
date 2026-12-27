@@ -3,14 +3,14 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const matter = require("gray-matter");
 const ts = require("typescript");
-const { validatePublishedRoot } = require("./content-contract.cjs");
+const { validatePublishedRoot } = require("../content-contract.cjs");
 
 function finalizeRemoteRoutes(contentRoot, exportPath, reportPath) {
   const legacy = JSON.parse(fs.readFileSync(exportPath, "utf8"));
   const registryPath = path.join(contentRoot, "content-registry.json");
   const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
   const module = { exports: {} };
-  new Function("module", "exports", ts.transpileModule(fs.readFileSync(path.join(__dirname, "../src/lib/postSlug.ts"), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(module, module.exports);
+  new Function("module", "exports", ts.transpileModule(fs.readFileSync(path.join(__dirname, "../../src/lib/postSlug.ts"), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(module, module.exports);
   const owners = new Map(registry.entries.flatMap((e) => [e.canonicalPath, ...e.aliases].map((route) => [route, e.id])));
   const report = [];
   for (const kind of ["posts", "snippets"]) {

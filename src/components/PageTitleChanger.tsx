@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-const ORIGINAL_TITLE = "Keronshans|猫猫大王🐱";
 const BACK_TITLE = "太好啦你回来啦！🐱";
 const AWAY_TITLES = [
   "呜呜呜不要猫猫了吗😿",
@@ -11,7 +10,7 @@ const AWAY_TITLES = [
   "离开太久猫猫会伤心的😿",
 ];
 
-export function PageTitleChanger() {
+export function PageTitleChanger({ title }: { title: string }) {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const awayIdxRef = useRef(0);
 
@@ -30,7 +29,7 @@ export function PageTitleChanger() {
         }
         document.title = BACK_TITLE;
         setTimeout(() => {
-          document.title = ORIGINAL_TITLE;
+          document.title = title;
         }, 3000);
       }
     };
@@ -40,7 +39,7 @@ export function PageTitleChanger() {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, []);
+  }, [title]);
 
   return null;
 }

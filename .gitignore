@@ -12,7 +12,6 @@ next-env.d.ts
 .wrangler/
 .wrangler-config/
 public/img/
-blog-manager/
 .playwright-cli/
 output/
 /content/

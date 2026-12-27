@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "siteId": "keronshans",
+  "title": "Keronshans' Blog",
+  "description": "个人技术博客",
+  "author": {
+    "name": "Keronshans",
+    "avatar": "/avatar-sunset.jpg",
+    "bio": "ACMer / CS 新生 || 这里是我的题解、模板、笔记和碎碎念的归档处 | 一点点把生活和学习重新排版的地方。",
+    "aboutTitle": "关于这个博客，也关于我",
+    "location": "广州",
+    "email": "Keronshans@gmail.com",
+    "interests": [
+      "他/he/him",
+      "C++",
+      "07",
+      "ACM / XCPC",
+      "社交恐惧",
+      "音乐剧|Hamilton",
+      "音游|中二节奏"
+    ],
+    "awards": [
+      "2026 第 23 届腾讯 CodeBuddy 杯广东省大学生程序设计竞赛 银奖",
+      "2026 河南省大学生程序设计竞赛 银奖",
+      "2026 蓝桥杯省赛 一等奖",
+      "2026 蓝桥杯国赛 二等奖",
+      "团体程序设计天梯赛 国三"
+    ],
+    "aboutParagraphs": [
+      "这个站点更像是我的笔记本大合集。高中的时候就一直喜欢用一本活页本同时做笔记本,规划本,草稿本,传小纸条专用(bushi)和日记本... 现在上了大学有时间捯饬了,加上codex的大力协助,有了第一个便于管理的赛博笔记本(骄傲脸)。",
+      "不过...虽然大部分入门都是vibe出来的,这个网站还是花了我很多心血,毕竟ai不是万能的。也在这过程中我学习了很多。从一开始简陋的hexo框架到现在这个看起来更加自由的页面...",
+      "一直都是一个比较内向不被人在意人类,所以能看到这个博客的都是真爱,太感动了喵呜呜。",
+      "目前还是一个初学者,能写的内容也就是acm错题了(其实cp也是苦手555).不过目前在努力学习中,争取产出更高效的内容"
+    ]
+  },
+  "homepage": {
+    "heroTitle": "Keronshans",
+    "heroDescription": "这里是一直会打字的小猫...",
+    "cover": "/about-summer-solstice.png",
+    "recentLimit": 12,
+    "categoriesLimit": 5,
+    "latestTitle": "最近更新",
+    "categoriesTitle": "分类",
+    "featuredPostSlugs": []
+  },
+  "categories": [
+    {
+      "id": "algorithm",
+      "name": "算法学习",
+      "description": "可复用的模板、套路和知识点速查。",
+      "accent": "--neon-accent",
+      "visible": true
+    },
+    {
+      "id": "review",
+      "name": "题目复盘",
+      "description": "比赛题解、错题复盘和解法整理。",
+      "accent": "--neon-green",
+      "visible": true
+    },
+    {
+      "id": "study",
+      "name": "学习笔记",
+      "description": "CS 学习、工程实践和课程记录。",
+      "accent": "--neon-purple",
+      "visible": true
+    },
+    {
+      "id": "collection",
+      "name": "专题集合",
+      "description": "围绕某个主题持续收束的题目集合。",
+      "accent": "--neon-pink",
+      "visible": true
+    },
+    {
+      "id": "journal",
+      "name": "碎碎念",
+      "description": "日常、记录和正在长出来的想法。",
+      "accent": "--neon-yellow",
+      "visible": true
+    }
+  ],
+  "navigation": [
+    {
+      "label": "首页",
+      "href": "/"
+    },
+    {
+      "label": "文章",
+      "href": "/posts"
+    },
+    {
+      "label": "模板",
+      "href": "/templates"
+    },
+    {
+      "label": "工具",
+      "href": "/tools"
+    },
+    {
+      "label": "展示",
+      "href": "/projects"
+    },
+    {
+      "label": "关于",
+      "href": "/about"
+    }
+  ],
+  "socialLinks": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/ZuesHans"
+    },
+    {
+      "label": "Codeforces",
+      "href": "https://codeforces.com/profile/zueshans"
+    },
+    {
+      "label": "X",
+      "href": "https://x.com/Kerons8"
+    }
+  ]
+}

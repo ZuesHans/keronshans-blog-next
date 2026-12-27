@@ -36,7 +36,7 @@
 | ADR-007 | 构建产物封存后再预览与推广 | 预览通过的产物就是申请上线的产物；生产推广不重新构建 |
 | ADR-008 | D1 保留动态业务数据，停止作为文章/模板正文的第二写入源 | 删除环境相关的数据源猜测和静默回退 |
 | ADR-009 | 主题以工程内独立包维护，构建时选择 | 第一版只有一套主题和明暗模式；第二套用于验证接口，暂不发布 npm 包 |
-| ADR-010 | 发布权限集中在受限 CI 与发布控制服务 | 公开网站、浏览器、桌面渲染进程不持有 GitHub App 私钥或 Cloudflare 部署 Token |
+| ADR-010 | 发布权限集中在受限 CI 与发布控制服务 | 公开网站、浏览器、本地预览页面不持有 GitHub App 私钥或 Cloudflare 部署 Token |
 
 后台“管理发布”指管理候选版本、预览、推广、回滚和故障；“管理互动”指评论审核、说说、打卡和题单等动态记录。文章元数据也属于 Obsidian 权威源，后台不能单独修改标题、置顶和分类。
 
@@ -63,7 +63,7 @@
 - [发布器](../scripts/publish-content.cjs)、[工作流](../.github/workflows/deploy.yml)、[本地部署](../deploy.ps1)。
 - [OpenNext 缓存配置](../open-next.config.ts)、[站点检查](../scripts/check-site.cjs)。
 - [会话实现](../src/lib/adminPassword.ts)、[限流](../src/lib/rateLimit.ts)、[Markdown 渲染](../src/components/MarkdownRenderer.tsx)。
-- [旧内容迁移文档](CONTENT-PUBLISHING.md)、[历史安全报告](../SECURITY-AUDIT-2026-09-05.md)。历史报告的时间和修复状态不能替代本次上线检查。
+- [旧内容迁移文档](CONTENT-PUBLISHING.md)、[历史安全报告](archive/SECURITY-AUDIT-2026-09-05.md)。历史报告的时间和修复状态不能替代本次上线检查。
 
 上述风险的验证使用本地源码和合成临时文件，没有读取真实私有笔记，也没有在公网尝试越界读取。本轮规范不宣称已经复核生产 Secret、Access 配置或生产 D1。
 
@@ -325,7 +325,7 @@ Published/posts、Published/snippets、Published/assets 目录和 site.json 必�
 
 第 7 步不丢弃已经创建的本地提交：commit 成功但 push 失败时保留该 SHA 和恢复位置，报告“已提交、未推送”；push 成功但自动触发失败时报告远端 SHA，重试构建触发。与单纯校验失败区分，避免重新导出制造不必要版本。
 
-存在撤下项目时，首次操作只生成 dry-run 摘要；执行提交须附 --accept-removals <diffDigest>。diffDigest = SHA-256(JCS({expectedParentSha, nextSnapshotDigest, removedIds}))，removedIds 按 ASCII 排序。源内容或远端基线变化会使确认失效；--allow-empty 不替代这项确认。交互式桌面入口可以让用户在同一摘要界面确认并传递此值，无需另设一套规则。
+存在撤下项目时，首次操作只生成 dry-run 摘要；执行提交须附 --accept-removals <diffDigest>。diffDigest = SHA-256(JCS({expectedParentSha, nextSnapshotDigest, removedIds}))，removedIds 按 ASCII 排序。源内容或远端基线变化会使确认失效；--allow-empty 不替代这项确认。
 
 Windows 清理临时目录前必须验证 realpath 仍属于本任务创建的暂存根。不要对参数字符串直接递归删除，不删除作者 Vault、内容仓库 .git 或工程。
 
@@ -450,7 +450,7 @@ releaseId / buildId 可在构建前分配，并作为编译期公开标识注入
 ### 8.1 写作、预览、发布
 
 1. 作者在 Vault 私有目录写草稿；准备公开时放入 Published，明确填写 status: ready。Published 中 draft 仍不导出。
-2. 本地执行内容检查和预览；内容读取与线上使用同一 schema/构建器。桌面管理器仅作 CLI 的可选前端，必须显示实际 Vault、内容仓库、目标 siteId 和分支。
+2. 本地执行内容检查和预览；内容读取与线上使用同一 schema/构建器。
 3. publisher 显示变更摘要，按明确的发布动作创建和推送内容提交。独立的私有内容仓库保存历史。
 4. GitHub App 收到内容仓库的已签名 push webhook，自动请求候选构建；尚未配置 webhook 时，后台选择精确 contentSha 手动请求。内容仓库保持纯数据，不添加 workflow 或执行脚本。不能依赖口头传递“最新 main”。
 5. release-controller 验证请求和仓库身份，捕获 frameworkSha、contentSha、配置及主题，发起构建。默认 frameworkSha 是登记的受信任工程发布 ref 解析得到的 SHA。
@@ -833,7 +833,6 @@ SEO 和内容地址：逐篇 title/description/canonical、sitemap、robots、OG
 
 ### G5：退役旧路径与维护交接
 
-- 桌面管理器如保留，改成 workspace-aware 的 publisher/状态前端；移除固定 APP_ROOT 的发布和自动 git add -A。
 - 移除旧网页正文编辑、D1 文章 fallback、本地直发生产作为常规入口、旧搜索 SCP 发布路径。
 - 更新 README、实际命令、环境变量样例、runbooks；可选增加第二主题验证包接口。
 - 出口：新协作者能按文档从 clone 到受保护预览，能够定位一次失败发布并完成安全回滚。
@@ -918,7 +917,6 @@ SEO 和内容地址：逐篇 title/description/canonical、sitemap、robots、OG
 | 生产批准策略 | 所有者批准确定产物；按账户能力配置 GitHub 环境门禁 | G0/G2 |
 | 旧 D1 正文冲突与私人字段归属 | 逐条盘点，默认不公开未知 note/analysis | G0/G1 |
 | 第一套主题视觉方向 | 阅读优先的 editorial 草案；以实际样稿为准 | G4 前 |
-| 桌面管理器保留范围 | 先作为本地可选入口；不独立维护第二套发布逻辑 | G2/G5 |
 | 数据备份保留与恢复目标 | 建议每日备份、变更前额外备份、月度隔离恢复演练；RPO/RTO 实测后登记 | G3 |
 
 资源创建、配置核验与真实部署完成后，把实际值和验证证据写入私有配置登记/相应 runbook，公开文档仅保存非敏感标识。每个阶段结束更新本规范状态，禁止把“拟实现”直接改成“已完成”而没有代码、运行记录和验收证据。

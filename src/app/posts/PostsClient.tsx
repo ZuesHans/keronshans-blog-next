@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { Search } from "lucide-react";
-import { CATEGORY_GROUPS } from "@/lib/categories";
 import PostList from "@/components/theme/PostList";
+import type { SiteCategory } from "@/lib/site";
 
 const ALL_CATEGORY = "全部";
 
@@ -24,25 +25,30 @@ interface TagInfo {
   count: number;
 }
 
-export default function PostsClient({
-  initialPosts,
-  initialTags,
-}: {
+interface PostsProps {
   initialPosts: PostMeta[];
   initialTags: TagInfo[];
-}) {
-  const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
-  const [activeTag, setActiveTag] = useState<string | null>(null);
+  categories: SiteCategory[];
+}
+
+export default function PostsClient(props: PostsProps) {
+  return (
+    <Suspense fallback={<PostArchive {...props} />}>
+      <FilteredArchive {...props} />
+    </Suspense>
+  );
+}
+
+function FilteredArchive(props: PostsProps) {
+  const params = useSearchParams();
+  return <PostArchive {...props} activeCategory={params.get("category") || ALL_CATEGORY} activeTag={params.get("tag")} />;
+}
+
+function PostArchive({
+  initialPosts, initialTags, categories, activeCategory = ALL_CATEGORY, activeTag = null,
+}: PostsProps & { activeCategory?: string; activeTag?: string | null }) {
   const [searchQuery, setSearchQuery] = useState("");
   const pageRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const category = params.get("category");
-    const tag = params.get("tag");
-    if (category) setActiveCategory(category);
-    if (tag) setActiveTag(tag);
-  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -71,11 +77,11 @@ export default function PostsClient({
   }, []);
 
   const categorySummaries = useMemo(
-    () => CATEGORY_GROUPS.map((group) => ({
+    () => categories.map((group) => ({
       ...group,
       count: initialPosts.filter((post) => post.category === group.name).length,
     })),
-    [initialPosts]
+    [categories, initialPosts]
   );
 
   const filteredPosts = useMemo(() => {
@@ -100,19 +106,15 @@ export default function PostsClient({
   };
 
   const selectCategory = (category: string) => {
-    setActiveCategory(category);
     updateUrl(category, activeTag);
   };
 
   const selectTag = (tag: string) => {
     const nextTag = activeTag === tag ? null : tag;
-    setActiveTag(nextTag);
     updateUrl(activeCategory, nextTag);
   };
 
   const clearFilters = () => {
-    setActiveCategory(ALL_CATEGORY);
-    setActiveTag(null);
     setSearchQuery("");
     window.history.replaceState(null, "", "/posts");
   };

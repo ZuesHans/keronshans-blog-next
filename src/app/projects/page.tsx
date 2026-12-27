@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { BLOG_AVATAR } from "@/lib/identity";
+import { getSiteConfig } from "@/lib/site";
 import { projectCategories, projects, type ProjectLink } from "./projects";
 
 const totalLinks = projects.reduce((count, project) => count + project.links.length, 0);
@@ -23,6 +23,8 @@ function ProjectAction({ link }: { link: ProjectLink }) {
 }
 
 export default function ProjectsPage() {
+  const { author } = getSiteConfig();
+
   return (
     <div className="app-page">
       <section className="app-page-header">
@@ -105,7 +107,7 @@ export default function ProjectsPage() {
                       style={{ "--project-accent": index % 2 === 0 ? "var(--neon-accent)" : "var(--neon-green)" } as CSSProperties}
                     >
                       <Image
-                        src={BLOG_AVATAR}
+                        src={author.avatar}
                         alt=""
                         width={56}
                         height={56}

@@ -1,10 +1,43 @@
-# 内容发布架构
+# 写文章与发布
 
-> v1 范围见 [ADR 0004](adr/0004-release-v1-scope.md)。内容固定到 `release.json` 的完整 SHA；发行入口是 npm 和 GitHub 手动 workflow。
+## 日常写作
 
-目标是让文章可以在电脑上的任意目录编辑，再由作者明确选择要发布的文件。运行时的文章、模板和搜索正文只读取构建快照；生产内容仓库已完成首次合并发布，后续发布继续使用同一流程。
+在任意目录新建 `二分查找.md`，原稿可以只有下面几行。
 
-正文和代码模板的管理 API 是只读快照：认证后台可以查看当前发布内容，但 `POST`、`PUT`、`DELETE` 会返回 `405 CONTENT_SOURCE_READONLY`。正文修改回到本地编辑目录，经 publisher 生成内容提交后，更新框架 `release.json`、构建、校验、发行。评论、点赞和审核记录属于动态 D1。生产后台按作者决定暂时关闭。
+```md
+# 二分查找
+
+每轮比较后，把候选区间缩小一半。
+```
+
+在网站仓库中运行第一条命令，打开终端输出的本机地址。按 Ctrl+C 退出，改稿后重新运行。预览会把单篇文章和引用图片加入临时副本，原稿和发行内容保持不变。
+
+```powershell
+npm run post -- "C:\Notes\二分查找.md"
+# 只列出将要变更的文件
+npm run post -- "C:\Notes\二分查找.md" --dry-run
+# 确认后推送到私有内容仓库，并更新本地 release.json
+npm run post -- "C:\Notes\二分查找.md" --publish
+```
+
+发布默认使用与本项目同级的 `keronshans-blog-content`，也可通过环境变量 `BLOG_PUBLISH_ROOT` 指定独立仓库。仓库需在 main 分支且工作区干净。若 HEAD、origin/main 与 `release.json` 不一致，先核对未推送或未采用的提交。不要把 `.content/` 选作发布目录。发布内容后按 [README 的发行步骤](../README.md#发行) 部署网站。
+
+### 标题、日期与网址
+
+- 开头的一级标题用作页面标题，正文不再重复展示。没有标题时用文件名。默认归入学习笔记，首次日期取文件修改时间的 UTC 日期。
+- 默认用去掉扩展名的文件名识别文章。不同目录请避免同名，同名会当作修订。改标题不会换网址。小写英文、数字和连字符组成的文件名直接用作网址，中文名会生成稳定的短地址。
+- 可选的 YAML 属性放在文首。指定 `id` 后，改文件名时保留这个值。给已发布文章改名时，沿用原有的 `id` 和 `slug`。选文命令会拒绝标为草稿的文件。
+
+```yaml
+---
+id: binary-search
+slug: binary-search
+category: algorithm
+tags: [二分, 算法]
+---
+```
+
+已有完整 schema v1 的文章和模板沿用原有校验。认证后台可以查看已发布内容。评论、点赞和审核记录由 D1 保存。
 
 ## 推荐发布策略
 
@@ -12,7 +45,7 @@
 
 稳定 `id` 用来识别同一篇文章的多个版本；slug 变化会把旧地址保留为 alias。回滚直接重新构建旧的内容提交。图片量很大之前不需要 Git LFS 或 R2；达到媒体仓库规模后再单独迁移资产存储。
 
-## 正常流程：任意目录选文发布
+## 进阶用法：多篇文章和站点配置
 
 文章可以这样放置，目录名和图片目录不受项目限制：
 
@@ -42,9 +75,13 @@ npm run content:publish-selection -- `
   --commit
 ```
 
-Markdown 图片使用相对路径，例如 `![图](images/diagram.png)`。发布器会检查图片确实位于 workspace 内，将其放到 `assets/articles/<stable-id>/...`，并把正文引用改写成站点绝对路径 `/assets/articles/<stable-id>/...`；未引用图片不会发布。缺图、越界路径、符号链接和不安全格式会在写入内容仓库前失败。
+Markdown 图片使用相对路径，例如 `![图](images/diagram.png)`。选文发布也支持 Obsidian 的 `![[图片.png]]` 和 `![[图片.png|700]]`：自动识别 `.obsidian` 所在的 Vault，解析根目录和附件目录中的图片，导出时转换成标准 Markdown。只支持图片嵌入；笔记双链和笔记嵌入仍会报错。同名附件必须提供明确路径。原笔记和图片保持不变，Windows 换行和 BOM 在导出时规范化。
 
-桌面管理器中的“选择文章发布”按钮会打开文件选择器和内容仓库选择器，显示变更列表，确认后执行同一套命令。
+发布器会检查图片确实位于 workspace 内，将其放到 `assets/articles/<stable-id>/...`，并把正文引用改写成站点绝对路径 `/assets/articles/<stable-id>/...`；含中文、空格或位于文章上级目录的图片使用稳定文件名，避免 URL 失效。未引用图片不会发布。缺图、越界路径、符号链接和不安全格式会在写入内容仓库前失败。
+
+命令行可使用 `--site <site.json>` 单独或随文章发布站点配置。配置包含 Profile、首页文案/封面/精选顺序、分类和导航；分类标识在文章中保持稳定，显示名称来自网站配置。站点上传图片使用 `/assets/site/...`，作为引用资源一起校验和发布。
+
+通过 `content:publish-selection` 手动提交并推送后，运行 `npm run content:pin -- --content-root "<独立内容仓库>"` 更新本地发行版本，再使用 `deploy.ps1`。GitHub workflow 仍要求先提交框架 `release.json`。
 
 ## 兼容输入：Published Vault
 
@@ -136,6 +173,6 @@ npm run content:search -- `
 1. 创建独立的内容仓库，并把现有 `content/` 复制到 Vault 的 `Published/`。
 2. 用发布器导出到内容仓库，检查文章列表和图片链接。
 3. 更新 `release.json` 和按需配置 GitHub Actions 的 secrets。
-4. 当前内容 pin 为 `056ed5c1b959052a2f2d73c54b575f82cb0a54c7`；旧 `content/` 留在本机和项目外备份，已从框架 Git 移除。
+4. 当前内容版本见框架的 `release.json`。旧 `content/` 留在本机和项目外备份，已从框架 Git 移除。
 
 框架构建只使用独立 `.content/` checkout；开发编辑使用独立作者工作区。图片必须移除 EXIF 元数据后再发布，校验器保守拒绝所有 EXIF。publisher 使用同一输出的排他锁并在替换异常时恢复旧文件；跨机器远端竞争仍由 expected-parent 和 fast-forward push 拒绝，失败后保留本地提交便于人工合并。

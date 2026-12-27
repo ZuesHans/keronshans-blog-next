@@ -42,7 +42,7 @@ function fixture(t) {
 test("development reads edited source while production reads the immutable snapshot", async (t) => {
   const { root, post } = fixture(t);
   const previous = process.env.NODE_ENV; t.after(() => { process.env.NODE_ENV = previous; });
-  const generated = { generated: true, releaseId: "release", snapshotDigest: "digest", posts: [{ path: "article.md", content: post }], snippets: [], registry: null, problems: [] };
+  const generated = { generated: true, releaseId: "release", snapshotDigest: "digest", posts: [{ path: "article.md", content: post }], snippets: [], registry: null };
   const read = loader({ "@/generated/contentSnapshot": { generatedContentSnapshot: generated }, "./contentRoot": { CONTENT_ROOT: root, POSTS_DIR: path.join(root, "posts") } });
   const { getAllPosts } = read("src/lib/posts.ts");
   process.env.NODE_ENV = "development";
@@ -64,6 +64,27 @@ test("historical unicode aliases redirect and withdrawal tombstones return Gone"
   const resolve = read("src/lib/contentRegistry.ts").resolveContentRoute;
   assert.equal(resolve(`/snippets/${encodeURIComponent("并查集")}`).location, "/templates/one");
   assert.equal(resolve("/posts/old").status, 410);
+});
+
+test("site settings drive category names and profile in development and stay pinned in production", async (t) => {
+  const { root, post } = fixture(t);
+  const previous = process.env.NODE_ENV; t.after(() => { process.env.NODE_ENV = previous; });
+  const site = require("./site-config.cjs").normalizeSiteConfig(null);
+  site.author.name = "Published profile";
+  site.navigation.push({ label: "Old list", href: "/problems" }, { label: "Old activity", href: "/checkin?year=2026" });
+  site.categories[0].name = "竞赛算法";
+  site.categories[0].visible = false;
+  const generated = { generated: true, posts: [{ path: "article.md", content: post }], snippets: [], registry: null, site };
+  const read = loader({ "@/generated/contentSnapshot": { generatedContentSnapshot: generated }, "./contentRoot": { CONTENT_ROOT: root, POSTS_DIR: path.join(root, "posts") } });
+  const readSite = read("src/lib/site.ts").getSiteConfig;
+  process.env.NODE_ENV = "development";
+  fs.writeFileSync(path.join(root, "site.json"), JSON.stringify({ ...site, author: { ...site.author, name: "Local profile" } }));
+  assert.equal(readSite().author.name, "Local profile");
+  assert.equal((await read("src/lib/posts.ts").getAllPosts())[0].category, "竞赛算法");
+  process.env.NODE_ENV = "production";
+  assert.equal(readSite().author.name, "Published profile");
+  assert.equal(readSite().categories[0].visible, false);
+  assert.deepEqual(readSite().navigation, site.navigation.slice(0, -2));
 });
 
 test("verifier binds problems to the manifest and rejects unregistered files", (t) => {

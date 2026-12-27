@@ -6,7 +6,6 @@ interface AppBindings {
   ACCESS_AUD?: string;
   ACCESS_ADMIN_SUBJECTS?: string;
   PUBLIC_IDENTITY_SECRET?: string;
-  OJ_SYNC_TOKEN?: string;
   SEARCH_API_URL?: string;
   SEARCH_API_TOKEN?: string;
   PRODUCTION_ADMIN_ENABLED?: string;

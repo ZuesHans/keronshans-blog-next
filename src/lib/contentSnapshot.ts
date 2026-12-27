@@ -25,8 +25,8 @@ export function getSnapshotRegistry(): unknown {
   return hasGeneratedContentSnapshot() ? generatedContentSnapshot.registry : null;
 }
 
-export function getSnapshotProblems(): unknown {
-  return hasGeneratedContentSnapshot() ? generatedContentSnapshot.problems : null;
+export function getSnapshotSite(): unknown {
+  return generatedContentSnapshot.generated ? generatedContentSnapshot.site : null;
 }
 
 export function getSnapshotManifestDigest(): string {

@@ -3,14 +3,14 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const matter = require("gray-matter");
 const ts = require("typescript");
-const { validatePublishedRoot } = require("./content-contract.cjs");
+const { validatePublishedRoot } = require("../content-contract.cjs");
 
 // Resolve each legacy source against the already published schema-v1 documents.
 // This preserves published identities instead of assigning a second set of IDs.
 function finalize(legacyRoot, contentRoot, reportPath, migrationMapPath = "") {
   const hash = (value) => crypto.createHash("sha256").update(value).digest("hex");
   const module = { exports: {} };
-  new Function("module", "exports", ts.transpileModule(fs.readFileSync(path.join(__dirname, "../src/lib/postSlug.ts"), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(module, module.exports);
+  new Function("module", "exports", ts.transpileModule(fs.readFileSync(path.join(__dirname, "../../src/lib/postSlug.ts"), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(module, module.exports);
   const toUrlSafeId = module.exports.toUrlSafeId;
   const registryPath = path.join(contentRoot, "content-registry.json");
   const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));

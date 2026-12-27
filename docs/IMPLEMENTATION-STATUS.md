@@ -10,7 +10,6 @@
 | 发行 | Next/OpenNext Worker 构建；源码及产物摘要；CI、手动串行发布、产物归档、公网 HTML/RSC/版本健康检查 |
 | 安全 | 生产后台默认关闭；生产拒绝密码及旧会话；Access 本地签名/JWKS 测试覆盖 issuer/AUD/sub/RS256/过期；Origin/CSRF；D1 共享限流；流式请求大小上限 |
 | 动态互动 | SQLite 合同测试覆盖共享限流、评论幂等和审核 revision、点赞重复与冲突；生产无 Turnstile 时写入关闭 |
-| 桌面作者 | 独立工作区、v1 新建、草稿/可发布状态、revision 和备份；Electron 调用 Node publisher 已修正 |
 | Worker 烟测 | 39/39 文章 HTML/RSC、16 模板、53 历史地址、静态 JS、搜索/发行摘要、404、生产密码入口关闭 |
 | 浏览器 | 1280 和 360 px 主页截图；360 px 无横向溢出、图片无失败；文章、搜索交互验收 |
 | 依赖 | Node 24；lint、类型检查及测试；生产依赖 audit 为 0 |

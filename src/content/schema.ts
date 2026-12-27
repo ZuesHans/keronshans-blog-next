@@ -3,7 +3,7 @@
  * filesystem dependency so the publisher and the web runtime can share it.
  */
 export const POST_CATEGORIES = ["algorithm", "review", "study", "collection", "journal"] as const;
-export type PostCategory = (typeof POST_CATEGORIES)[number];
+export type PostCategory = string;
 export type ContentStatus = "draft" | "ready";
 
 export interface PostFrontmatterV1 {
@@ -40,7 +40,7 @@ const ID_RE = /^[a-z0-9][a-z0-9_-]{0,79}$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function isPostCategory(value: unknown): value is PostCategory {
-  return typeof value === "string" && (POST_CATEGORIES as readonly string[]).includes(value);
+  return typeof value === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(value);
 }
 
 export function validatePostFrontmatter(value: Record<string, unknown>): PostFrontmatterV1 {

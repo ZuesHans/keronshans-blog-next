@@ -54,6 +54,8 @@ export default function PostInteraction({ postId }: { postId: string }) {
   }, [postId]);
 
   useEffect(() => {
+    // Both handlers only update state after their network requests resolve.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     Promise.all([fetchComments(), fetchLikes()]).finally(() => setLoaded(true));
   }, [fetchComments, fetchLikes]);
 

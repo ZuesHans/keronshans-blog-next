@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const matter = require("gray-matter");
 const { validatePublishedRoot, sha256, jcs } = require("./content-contract.cjs");
+const { runGitWithRetry } = require("./git-network.cjs");
 
 function usage() {
   console.log(`用法:
@@ -348,11 +349,16 @@ async function publish(options) {
     if (!ref) throw new Error("--push 必须明确提供 --ref 或 CONTENT_BRANCH");
     const remote = remoteRepository(out) ? "origin" : null;
     if (remote) {
-      const fetch = spawnSync("git", ["-C", out, "fetch", "--quiet", remote, ref], { encoding: "utf8" });
-      if (fetch.status !== 0) throw new Error((fetch.stderr || fetch.stdout || "无法获取远端基线").trim());
+      const fetch = runGitWithRetry(["-C", out, "fetch", "--quiet", remote, ref], {
+        onRetry: ({ nextAttempt, delayMs, detail }) => console.warn(`[publish] 获取远端失败，将在 ${delayMs / 1000} 秒后重试（第 ${nextAttempt} 次）：${detail}`),
+      });
+      if (fetch.status !== 0) throw new Error(fetch.error || "无法获取远端基线");
       const remoteHead = runGit(out, ["rev-parse", `${remote}/${ref}`]);
       if (expectedParentSha && remoteHead !== expectedParentSha) throw new Error(`远端分支已前进：expectedParentSha=${expectedParentSha}，远端=${remoteHead}`);
-      runGit(out, ["push", remote, `HEAD:${ref}`]);
+      const push = runGitWithRetry(["-C", out, "push", remote, `HEAD:${ref}`], {
+        onRetry: ({ nextAttempt, delayMs, detail }) => console.warn(`[publish] 推送连接失败，将在 ${delayMs / 1000} 秒后重试（第 ${nextAttempt} 次）：${detail}`),
+      });
+      if (push.status !== 0) throw new Error(push.error || "推送内容仓库失败");
     } else {
       runGit(out, ["push"]);
     }
