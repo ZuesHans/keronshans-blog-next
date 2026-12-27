@@ -23,9 +23,12 @@ function NavigationBar({ site, pathname }: { site: SiteConfig; pathname: string 
   if (!allNavItems.some((item) => item.id === friendsNavItem.id)) {
     allNavItems.push(friendsNavItem);
   }
+  if (!allNavItems.some((item) => item.id === "archive")) {
+    allNavItems.splice(2, 0, { id: "archive", label: "归档", href: "/archive" });
+  }
   const primaryNavItems = allNavItems.slice(0, 4);
   const moreNavItems = allNavItems.slice(4);
-  const active = navId(pathname);
+  const active = ["/problems", "/checkin"].includes(pathname) ? "archive" : navId(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);

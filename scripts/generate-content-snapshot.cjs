@@ -55,6 +55,9 @@ const snapshot = {
   posts,
   snippets,
   registry: readOptionalJson("content-registry.json"),
+  problems: (readOptionalJson("problems.json") || []).map(({ id, title, url, platform, status, tags, date }) => ({
+    id, title, url, platform, status, date, tags: Array.isArray(tags) ? JSON.stringify(tags) : tags || "[]",
+  })),
   site: readOptionalJson("site.json"),
 };
 snapshot.contentDigest = sha256(JSON.stringify(snapshot));

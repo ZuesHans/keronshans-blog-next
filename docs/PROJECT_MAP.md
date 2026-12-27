@@ -64,7 +64,7 @@ flowchart LR
 
 ## 题单与打卡归档
 
-题单、打卡热力图、OJ 同步和公开查询接口已撤下，旧地址返回 404。历史数据保留在原 D1 表及独立内容仓库的 `problems.json`。发布时仍核验旧文件摘要，网站快照不再包含题目记录。没有执行数据库删除或迁移。
+从导航的[归档](/archive)进入题单和热力图，原地址 /problems 和 /checkin 继续可用。页面只读历史 D1 数据，题单同时合并内容快照的公开字段。旧写入与 OJ 同步接口保持关闭。
 
 可查阅[旧表结构](archive/training.sql)、[历史题目导出](archive/problems-export-2026-04-16.md)以及归档前的 [页面和接口源码](https://github.com/ZuesHans/keronshans-blog-next/tree/760b9217d18f834b4e59c5ee3372edfaa75da9ca/src/app)。
 

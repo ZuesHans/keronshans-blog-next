@@ -109,7 +109,18 @@ async function main() {
     assert.equal(response.status, 200, file.path);
     assert.equal(crypto.createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex"), file.sha256, file.path);
   }
-  for (const route of ["/problems", "/checkin", "/api/problems", "/api/checkins", "/api/oj-public/problems", "/api/oj-public/daily-stats", "/api/oj-sync"]) {
+  const archive = await request("/archive");
+  assert.equal(archive.response.status, 200);
+  assert.match((await request("/")).body, /href="\/archive"/);
+  for (const route of ["/problems", "/checkin"]) {
+    assert.ok(archive.body.includes('href="' + route + '"'), route);
+    const page = await request(route);
+    assert.equal(page.response.status, 200, route);
+    assert.match(page.body, /返回归档/);
+    assert.match(page.body, route === "/problems" ? /访问原题/ : /提交热力图/);
+    if (baseUrl.startsWith("https://") && route === "/checkin") assert.doesNotMatch(page.body, /暂无打卡记录/);
+  }
+  for (const route of ["/api/problems", "/api/checkins", "/api/oj-public/problems", "/api/oj-public/daily-stats", "/api/oj-sync"]) {
     assert.equal((await request(route, {}, "manual")).response.status, 404, route);
   }
   assert.equal((await fetch(new URL("/api/auth/admin", baseUrl), { method: "POST", body: JSON.stringify({ password: "legacy-probe" }) })).status, 403);
