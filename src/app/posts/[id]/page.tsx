@@ -6,6 +6,8 @@ import PostInteraction from "./PostInteraction";
 import TableOfContents from "@/components/TableOfContents";
 import SearchHighlight from "@/components/SearchHighlight";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import "../folio.css";
 
 // Posts are shipped as static pages so an unavailable D1 record cannot make an
 // already-published article return a 404 at runtime.
@@ -52,51 +54,37 @@ export default async function PostPage({
   const readingTime = estimateReadingTime(post.content);
 
   return (
-    <div className="article-page -mt-16">
-      <header className="article-cover">
-        <div className="article-cover-shade" aria-hidden="true" />
-        <div className="site-shell article-cover-content">
-          <Link href="/posts" className="article-back-link"><span aria-hidden="true">←</span>返回文章</Link>
-          <p>{post.category}</p>
-          <h1 className="article-title">{post.title}</h1>
-          <div className="article-meta">
-            <span>{post.date || "未标日期"}</span>
-            <span className="meta-dot" />
-            <span>{readingTime} 分钟阅读</span>
-            <span className="meta-dot" />
-            <span>Keronshans</span>
-          </div>
-        </div>
+    <div className="folio-reader">
+      <Link href="/posts" className="folio-back">←　全部文章</Link>
+      <header className="folio-intro">
+        <h1>{post.title}</h1>
+        {post.excerpt && <p>{post.excerpt}</p>}
       </header>
-
-      <div className="site-shell article-shell">
-        <div className="article-layout">
-          <div className="article-main-column">
-            <div className="article-taxonomy">
-              <Link href={`/posts?category=${encodeURIComponent(post.category)}`}>{post.category}</Link>
-              {post.tags.map((tag) => (
-                <Link key={tag} href={`/search?tag=${encodeURIComponent(tag)}`}>#{tag}</Link>
-              ))}
-            </div>
-
-            <article className="reader-card">
-              <MarkdownRenderer content={post.content} />
-              <SearchHighlight />
-            </article>
-
-            <PostInteraction postId={post.id} />
-
-            <footer className="article-end-links">
-              <Link href="/posts"><span aria-hidden="true">←</span>返回文章列表</Link>
-              <a href="#"><span>回到顶部</span><span aria-hidden="true">↑</span></a>
-            </footer>
-          </div>
-
-          <aside className="article-toc-column">
-            <TableOfContents />
-          </aside>
+      <dl className="folio-meta">
+        <div><dt className="folio-label">Date</dt><dd>{post.date?.replaceAll("-", ".") || "未标日期"}</dd></div>
+        <div><dt className="folio-label">Category</dt><dd><Link href={`/posts?category=${encodeURIComponent(post.category)}`}>{post.category}</Link></dd></div>
+        <div><dt className="folio-label">Reading</dt><dd>约 {readingTime} 分钟</dd></div>
+      </dl>
+      {post.tags.length > 0 && (
+        <div className="folio-tags">
+          {post.tags.map((tag) => <Link key={tag} href={`/posts?tag=${encodeURIComponent(tag)}`}>#{tag}</Link>)}
         </div>
-      </div>
+      )}
+      <details className="folio-index">
+        <summary>文章目录</summary>
+        <TableOfContents />
+      </details>
+      <article className="reader-card">
+        <MarkdownRenderer content={post.content} />
+        <Suspense fallback={null}><SearchHighlight /></Suspense>
+      </article>
+      <section className="folio-interaction" aria-label="点赞与评论">
+        <PostInteraction postId={post.id} />
+      </section>
+      <footer className="folio-end">
+        <Link href="/posts">←　文章列表</Link>
+        <a href="#">回到顶部 ↑</a>
+      </footer>
     </div>
   );
 }

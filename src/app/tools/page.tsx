@@ -92,8 +92,9 @@ export default function ToolsPage() {
   const baseToKey = (v: Base) => v === 2 ? "bin" as const : v === 8 ? "oct" as const : v === 10 ? "dec" as const : "hex" as const;
 
   return (
-    <div className="app-page max-w-5xl">
+    <div className="app-page atlas-extra">
       <div className="app-page-header">
+        <div className="page-kicker">Tools</div>
         <h1>二进制工具箱</h1>
         <p>进制转换与位运算</p>
       </div>

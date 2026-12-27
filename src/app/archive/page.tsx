@@ -10,8 +10,9 @@ const pages = [
 
 export default function ArchivePage() {
   return (
-    <div className="app-page max-w-5xl">
+    <div className="app-page atlas-extra">
       <header className="app-page-header">
+        <div className="page-kicker">Archive</div>
         <h1>归档</h1>
         <p>刷题与训练记录</p>
       </header>

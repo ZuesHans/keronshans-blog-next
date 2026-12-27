@@ -111,7 +111,11 @@ async function main() {
   }
   const archive = await request("/archive");
   assert.equal(archive.response.status, 200);
-  assert.match((await request("/")).body, /href="\/archive"/);
+  assert.match((await request("/")).body, /href="\/home"/);
+  const home = await request("/home");
+  assert.equal(home.response.status, 200);
+  assert.match(home.body, /href="\/archive"/);
+  assert.match(home.body, /class="atlas-recent"/);
   for (const route of ["/problems", "/checkin"]) {
     assert.ok(archive.body.includes('href="' + route + '"'), route);
     const page = await request(route);

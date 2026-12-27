@@ -88,7 +88,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const resultCount = query && !tag ? fullTextResults.length : filteredPosts.length;
 
   return (
-    <div className="app-page">
+    <div className="app-page atlas-extra">
       <div className="app-page-header">
         <div className="page-kicker mb-3">Search</div>
         <h1 className="page-heading mb-2">搜索</h1>

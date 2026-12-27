@@ -15,14 +15,14 @@ export default async function TemplatePage({ params }: { params: Promise<{ slug:
   if (!snippet) notFound();
   if (snippet.slug !== slug) permanentRedirect(`/templates/${snippet.slug}`);
   return (
-    <div className="app-page max-w-5xl">
+    <div className="app-page atlas-extra">
       <Link href="/templates" className="text-sm text-neon-blue">← 返回模板</Link>
-      <header className="mt-5 mb-6">
+      <header className="app-page-header mt-5 mb-6">
         <p className="text-xs font-mono text-gray-500">{snippet.language} · {snippet.updatedAt || "未标注更新时间"}</p>
         <h1 className="text-3xl font-display font-bold mt-2">{snippet.title}</h1>
         {snippet.description && <p className="text-gray-500 mt-2">{snippet.description}</p>}
       </header>
-      <pre className="bg-gray-900 text-gray-200 rounded-lg p-5 overflow-auto whitespace-pre-wrap text-sm"><code>{snippet.code}</code></pre>
+      <pre className="p-5 overflow-auto whitespace-pre-wrap text-sm"><code>{snippet.code}</code></pre>
     </div>
   );
 }

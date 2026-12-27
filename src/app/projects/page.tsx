@@ -26,7 +26,7 @@ export default function ProjectsPage() {
   const { author } = getSiteConfig();
 
   return (
-    <div className="app-page">
+    <div className="app-page atlas-extra">
       <section className="app-page-header">
         <div className="page-kicker mb-3">Projects</div>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-end">
@@ -79,7 +79,7 @@ export default function ProjectsPage() {
           </div>
         </aside>
 
-        <main className="space-y-12">
+        <div className="min-w-0 space-y-12">
           {projectCategories.map((category) => {
             const categoryProjects = projects.filter((project) => project.category === category);
 
@@ -114,7 +114,6 @@ export default function ProjectsPage() {
                         className="absolute left-0 top-5 z-10 h-10 w-10 rounded-md border object-cover sm:h-14 sm:w-14"
                         style={{
                           borderColor: "var(--owl-border)",
-                          boxShadow: "var(--owl-shadow)",
                         }}
                       />
 
@@ -172,7 +171,7 @@ export default function ProjectsPage() {
               </section>
             );
           })}
-        </main>
+        </div>
       </div>
     </div>
   );

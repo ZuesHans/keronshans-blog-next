@@ -11,10 +11,10 @@ export interface CheckinRecord {
   source?: string;
 }
 const TYPES = {
-  practice: { label: "刷题", emoji: "💻", color: "#00d4ff" },
-  contest: { label: "补题", emoji: "📝", color: "#6366f1" },
-  vp: { label: "VP", emoji: "🏆", color: "#f59e0b" },
-  study: { label: "学习", emoji: "📖", color: "#10b981" },
+  practice: { label: "刷题", emoji: "💻" },
+  contest: { label: "补题", emoji: "📝" },
+  vp: { label: "VP", emoji: "🏆" },
+  study: { label: "学习", emoji: "📖" },
 } as const;
 
 const MONTH_LABELS = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
@@ -88,11 +88,11 @@ export default function Heatmap({ records }: { records: CheckinRecord[] }) {
   const getColor = (date: string | null) => {
     if (!date) return "bg-transparent";
     const data = heatmapData.get(date);
-    if (!data) return "bg-gray-100 dark:bg-cyber-surface/50";
-    if (data.count >= 10) return "bg-blue-800 dark:bg-blue-600";
-    if (data.count >= 5) return "bg-blue-600 dark:bg-blue-500";
-    if (data.count >= 3) return "bg-blue-400 dark:bg-blue-400";
-    return "bg-blue-300 dark:bg-blue-400/60";
+    if (!data) return "heat-0";
+    if (data.count >= 10) return "heat-4";
+    if (data.count >= 5) return "heat-3";
+    if (data.count >= 3) return "heat-2";
+    return "heat-1";
   };
 
   // Compute month label positions based on actual week column indices
@@ -124,7 +124,7 @@ export default function Heatmap({ records }: { records: CheckinRecord[] }) {
   }, [records]);
 
   return (
-    <div className="app-page">
+    <div className="app-page atlas-extra">
       <Link href="/archive" className="text-sm text-neon-blue">← 返回归档</Link>
       <div className="app-page-header">
         <h1>刷题热力图</h1>
@@ -151,7 +151,7 @@ export default function Heatmap({ records }: { records: CheckinRecord[] }) {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {Object.entries(TYPES).map(([key, val]) => (
             <div key={key} className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xl" style={{ backgroundColor: val.color + "20" }}>
+              <div className="w-10 h-10 flex items-center justify-center text-xl">
                 {val.emoji}
               </div>
               <div>
@@ -167,7 +167,7 @@ export default function Heatmap({ records }: { records: CheckinRecord[] }) {
 
       {/* Heatmap */}
       <div className="cyber-card p-6 mb-8 overflow-x-auto">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap gap-2 items-center justify-between mb-4">
           <h2 className="text-lg font-display font-bold text-neon-blue">提交热力图</h2>
           <div className="flex items-center gap-2">
             <button aria-label="上一年" onClick={() => setViewYear(viewYear - 1)} className="w-7 h-7 rounded bg-gray-100 dark:bg-cyber-surface text-gray-500 flex items-center justify-center hover:text-neon-blue transition-all text-sm">‹</button>
@@ -177,7 +177,7 @@ export default function Heatmap({ records }: { records: CheckinRecord[] }) {
         </div>
 
         {/* Month labels - positioned relative to the heatmap grid */}
-        <div className="relative mb-1 ml-8" style={{ height: "16px" }}>
+        <div className="relative mb-1 ml-5" style={{ height: "16px" }}>
           {monthPositions.map((mp, i) => {
             const cellSize = 13;
             const gap = 3;
@@ -194,7 +194,7 @@ export default function Heatmap({ records }: { records: CheckinRecord[] }) {
         </div>
 
         <div className="flex gap-0">
-          <div className="flex flex-col gap-0 mr-1">
+          <div className="flex flex-col gap-[3px] mr-1">
             {DAY_LABELS.map((label, i) => (
               <div key={i} className="h-[13px] leading-[13px] text-[10px] font-mono text-gray-400 w-4 text-right pr-1">
                 {label}
@@ -207,7 +207,6 @@ export default function Heatmap({ records }: { records: CheckinRecord[] }) {
               <div key={wi} className="flex flex-col gap-[3px]">
                 {week.map((day, di) => {
                   const colorClass = getColor(day);
-                  const record = day ? heatmapData.get(day) : null;
                   return (
                     <div
                       key={di}
@@ -246,11 +245,7 @@ export default function Heatmap({ records }: { records: CheckinRecord[] }) {
 
         <div className="flex items-center justify-end gap-2 mt-4 text-xs font-mono text-gray-400">
           <span>少</span>
-          <div className="w-[13px] h-[13px] rounded-[2px] bg-gray-100 dark:bg-cyber-surface/50" />
-          <div className="w-[13px] h-[13px] rounded-[2px] bg-blue-300 dark:bg-blue-400/60" />
-          <div className="w-[13px] h-[13px] rounded-[2px] bg-blue-400 dark:bg-blue-400" />
-          <div className="w-[13px] h-[13px] rounded-[2px] bg-blue-600 dark:bg-blue-500" />
-          <div className="w-[13px] h-[13px] rounded-[2px] bg-blue-800 dark:bg-blue-600" />
+          {[0, 1, 2, 3, 4].map(level => <div key={level} className={`w-[13px] h-[13px] heat-${level}`} />)}
           <span>多</span>
         </div>
       </div>
@@ -266,9 +261,9 @@ export default function Heatmap({ records }: { records: CheckinRecord[] }) {
               <div key={record.id} className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-gray-50 dark:hover:bg-cyber-surface transition-all group">
                 <span className="text-xl">{TYPES[record.type as keyof typeof TYPES]?.emoji || "💻"}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-mono font-bold">{record.created_at?.split(/[T ]/)[0] || ""}</span>
-                    <span className="text-xs px-1.5 py-0.5 rounded font-mono" style={{ backgroundColor: (TYPES[record.type as keyof typeof TYPES]?.color || "#00d4ff") + "20", color: TYPES[record.type as keyof typeof TYPES]?.color || "#00d4ff" }}>
+                    <span className="text-xs px-1.5 py-0.5 font-mono atlas-badge">
                       {TYPES[record.type as keyof typeof TYPES]?.label || record.type}
                     </span>
                     <span className="text-sm font-mono text-neon-blue">+{record.count || 1} 题</span>

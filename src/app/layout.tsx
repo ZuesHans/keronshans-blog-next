@@ -6,8 +6,8 @@ import "@/themes/graphite/ember.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PageTitleChanger } from "@/components/PageTitleChanger";
 import Navigation from "@/components/Navigation";
-import { getTheme } from "@/themes/registry";
-import { paletteScript } from "@/themes/palette";
+import "@/themes/atlas.css";
+import "@/themes/atlas-extra.css";
 import { ViewTransitions } from "next-view-transitions";
 import { getSiteConfig } from "@/lib/site";
 
@@ -25,12 +25,12 @@ export default function RootLayout({
   return (
     <ViewTransitions>
       <html lang="zh-CN" suppressHydrationWarning>
-        <head><script dangerouslySetInnerHTML={{ __html: paletteScript }} /></head>
-        <body className={`font-body transition-colors duration-300 min-h-screen ${getTheme().className}`}>
-          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <body className="atlas-shell">
+          <ThemeProvider attribute="class" forcedTheme="light" enableSystem={false}>
             <PageTitleChanger title={site.title} />
             <Navigation site={site} />
-            <main className="pt-16">{children}</main>
+            <main className="atlas-main">{children}</main>
+            <footer className="atlas-footer">© {site.author.name}<a href="#top">回到顶部 ↑</a></footer>
           </ThemeProvider>
         </body>
       </html>

@@ -10,8 +10,9 @@ export const metadata: Metadata = { title };
 
 export default function FriendsPage() {
   return (
-    <div className="app-page">
+    <div className="app-page atlas-extra">
       <header className="app-page-header">
+        <div className="page-kicker">Friends</div>
         <h1>{title}</h1>
       </header>
 

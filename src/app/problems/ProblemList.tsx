@@ -28,12 +28,12 @@ const PLATFORMS: Record<string, { label: string; icon: string; base: string }> =
 };
 
 const STATUSES: Record<string, { label: string; color: string }> = {
-  AC: { label: "AC", color: "#10b981" },
-  WA: { label: "WA", color: "#ef4444" },
-  TLE: { label: "TLE", color: "#f59e0b" },
-  RE: { label: "RE", color: "#8b5cf6" },
-  REVIEW: { label: "待复习", color: "#6366f1" },
-  TODO: { label: "待做", color: "#64748b" },
+  AC: { label: "AC", color: "#155752" },
+  WA: { label: "WA", color: "#813d41" },
+  TLE: { label: "TLE", color: "#6e5029" },
+  RE: { label: "RE", color: "#514165" },
+  REVIEW: { label: "待复习", color: "#083e78" },
+  TODO: { label: "待做", color: "#375570" },
 };
 
 const DEFAULT_TAGS = ["贪心", "DP", "图论", "数据结构", "数学", "数论", "博弈", "字符串", "搜索", "构造", "网络流", "计算几何", "交互"];
@@ -76,7 +76,7 @@ export default function ProblemList({ problems }: { problems: ProblemRecord[] })
   }, [problems]);
 
   return (
-    <div className="app-page">
+    <div className="app-page atlas-extra">
       <Link href="/archive" className="text-sm text-neon-blue">← 返回归档</Link>
       <div className="app-page-header flex items-center justify-between gap-5">
         <div>
@@ -89,13 +89,13 @@ export default function ProblemList({ problems }: { problems: ProblemRecord[] })
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
           </svg>
-          <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="搜索题目名称、标签..." className="cyber-input pl-9" />
+          <input type="text" aria-label="搜索题目名称、标签" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="搜索题目名称、标签..." className="cyber-input pl-9" />
         </div>
         <div className="flex flex-wrap gap-2 items-center">
           <span className="text-xs font-mono text-gray-500">状态:</span>
           <button onClick={() => setFilterStatus("all")} className={`px-2 py-0.5 rounded text-xs font-mono transition-all ${filterStatus === "all" ? "bg-neon-blue/10 text-neon-blue" : "text-gray-400 hover:text-gray-600"}`}>全部</button>
           {Object.entries(STATUSES).map(([key, val]) => (
-            <button key={key} onClick={() => setFilterStatus(key)} className={`px-2 py-0.5 rounded text-xs font-mono transition-all ${filterStatus === key ? "text-white" : "text-gray-400 hover:opacity-80"}`} style={filterStatus === key ? { backgroundColor: val.color + "30", color: val.color } : {}}>
+            <button key={key} aria-pressed={filterStatus === key} onClick={() => setFilterStatus(key)} className="px-2 py-0.5 text-xs font-mono">
               {val.label}
             </button>
           ))}
@@ -145,7 +145,7 @@ export default function ProblemList({ problems }: { problems: ProblemRecord[] })
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <div className="flex items-center gap-2 shrink-0">
                             <span className="text-sm">{platform.icon}</span>
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-white" style={{ backgroundColor: status.color + "80" }}>
+                            <span className="px-1.5 py-0.5 text-xs font-mono text-white" style={{ backgroundColor: status.color }}>
                               {status.label}
                             </span>
                             {problem.source === "oj_float" && (
