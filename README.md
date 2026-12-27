@@ -24,7 +24,7 @@ npm run post -- "C:\Notes\二分查找.md"
 
 ## 本地运行
 
-需要 Node.js 24、npm 和 Git。`npm run check` 可以独立运行，启动网站和构建还需要独立内容仓库的读取权限。
+需要 Node.js 24、npm 和 Git。请用与 CI 一致的 npm 11.21.3 更新锁文件，避免旧版 npm 在 Windows 上遗漏可选依赖。`npm run check` 可以独立运行，启动网站和构建还需要独立内容仓库的读取权限。
 
 ```powershell
 npm ci

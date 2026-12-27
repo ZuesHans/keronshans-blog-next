@@ -2,6 +2,7 @@
   "name": "keronshans-blog",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "npm@11.21.3",
   "overrides": {
     "katex": "$katex",
     "next": {
